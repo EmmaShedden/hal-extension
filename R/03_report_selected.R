@@ -1,7 +1,7 @@
 # Part 1b: quality of fit of the selected model (DESIGN.md "Quality-of-fit report").
 # Usage: ./run_R.sh R/03_report_selected.R [n_cores] [variant: main]
 source("R/common.R"); source("R/metrics.R")
-suppressPackageStartupMessages({library(parallel); library(performance); library(DHARMa)})
+suppressPackageStartupMessages({library(parallel); library(performance); library(DHARMa); library(emmeans)})
 args <- commandArgs(TRUE); ncores <- if (length(args)) as.integer(args[1]) else 16
 variant <- if (length(args) >= 2) args[2] else "main"
 set.seed(42)
@@ -40,6 +40,19 @@ rlrt <- mclapply(bars, function(g) {
              p = if (a$Df[2] == 1) a$`Pr(>Chisq)`[2] / 2 else a$`Pr(>Chisq)`[2], dAIC = AIC(m1) - AIC(m))
 }, mc.cores = min(ncores, length(bars)))
 fwrite(do.call(rbind, rlrt), file.path(out, "lrt_random_terms.csv"))
+
+# pairwise benchmark contrasts (TMS: emmeans pairwise), Tukey-adjusted, logit scale; equal weights over the other factors.
+# Evaluated at release_years_z = 0 (the scaling center), where the domain slopes drop out, so the nesting of benchmark in
+# domain that emmeans would detect does not change the estimates; nesting = NULL just keeps plain benchmark labels.
+emm <- emmeans(m, ~ benchmark, at = list(release_years_z = 0), data = d, nesting = NULL)
+fwrite(as.data.frame(summary(emm)), file.path(out, "emmeans_benchmark.csv"))
+pc <- as.data.frame(summary(pairs(emm, adjust = "tukey"), infer = TRUE))
+pc$contrast <- gsub("[()]", "", pc$contrast); pc$OR <- exp(pc$estimate)
+fwrite(pc, file.path(out, "contrasts_benchmark_tukey.csv"))
+# each benchmark minus the unweighted mean of all 8 (emmeans "eff"), SEs from vcov(m); unadjusted 95 % CIs (difficulty figure)
+ef <- as.data.frame(summary(contrast(emm, "eff", adjust = "none"), infer = TRUE))
+ef$benchmark <- sub(" effect$", "", gsub("[()]", "", ef$contrast))
+fwrite(ef, file.path(out, "benchmark_effects_centered.csv"))
 
 # random effects: SDs and variance shares (latent-scale residual pi^2/3)
 vc <- as.data.frame(VarCorr(m))
