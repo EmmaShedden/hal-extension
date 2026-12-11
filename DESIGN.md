@@ -376,3 +376,52 @@ the cell definition, the prediction rule and the metrics are Part 2's, unchanged
   * The 60 Part 2 splits reproduce Section 4 exactly (max difference 5e-14 pp).
   * The noise floor is 4.90 pp (run effect + binomial) and 2.80 pp binomial only, with σ̂_run = 0.427. The two replicate pairs differ by 4.4 and 1.5 pp.
   * The GLMM refit beats every baseline up to 60 %, is level at 75 %, and is worse than the benchmark mean at 80 / 90 %. The results are in REPORT.md §4d.
+
+## Expanded dataset (added on request, 2026-12-07; written while the candidate fits ran, before any expanded result was seen)
+The user added `expanded_dataset/runs.csv` (236 runs from 8 source groups A–H) and `tasks_generation_instructions.md`,
+and asked for the Part 1 analysis on the original HAL data plus these runs, then a comparison with the original fit.
+No holdout / interpolation (Part 2) is run on the expanded data.
+
+* **Collection.** One collector per source in `scripts/expanded/collect_*.py` (A: `extract_hal_section_a.py`), each writing
+  `data/expanded/parts/<section>.csv.gz` in the instructions' schema; `scripts/expanded/build_expanded.py` merges them with the
+  174 modelled HAL paper runs into `data/expanded/tasks.csv.gz` and the analysis tables. Every download is in its own folder
+  under `data/expanded/raw/` (gitignored); JSON/zip contents are read with `python -I`; no downloaded code is run.
+* **Same model class and selection as Part 1 (PF-3).** The 64 candidates of `R/candidates.R`, the same validity filter
+  (incl. heredity), lowest AIC among converged fits, zero-variance components kept. Release-date scaling (Gelman 2 SD over
+  models, and the log transform's origin) is recomputed on the expanded fitting data, as Part 1 computed it on its own; the
+  comparison reports release slopes per year so the two scalings do not matter.
+* **Outcome.** Binary success per attempt. Where a source gives a fraction (OSWorld `result.txt`, Browser Use judge/100),
+  success = score ≥ 0.5 (≈1 % of OSWorld tasks are fractional). Repeated trials (Terminal-Bench ×5, tau2 ×4, MLE-bench seeds,
+  CORE v1.1 reps, tau-bench ≥4) are binomial counts per run × task: `cbind(k, n − k)`. With n = 1 this is the Part 1 likelihood.
+* **Unit labels.**
+  * One run per `runs.csv` row (MLE-bench seeds and tau2 trials are trials within the run, as `runs.csv` lists them).
+  * Tasks shared across sources share a task level: SWE-bench Verified Mini ⊂ SWE-bench Verified (task set "SWE-bench Verified"),
+    GAIA, Online-Mind2Web and TAU-bench Airline ids are the same instances across sources. CORE-Bench v1.1 (revised capsules) and
+    tau2 domains are separate benchmarks and task sets.
+  * Models: one canonical id per model (`build_expanded.py: canon_model`); HAL zips keep HAL's labels exactly. Runs whose
+    backbone is several models or unstated are excluded (no model-level covariates).
+  * Scaffolds: canonical names merge spelling variants (e.g. "Browser Use" = "Browser-Use", mini-SWE-agent v2.0.0 = v2);
+    OSWorld "submitter's agent" rows get one scaffold per submitter.
+  * `generalist` = general-purpose, multi-domain scaffold (HAL Generalist as before; also Claude Code, Codex CLI, OpenCode,
+    Terminus 2, mini-SWE-agent, computer-use reference agents and the general GAIA agents); explicit list in the build script.
+  * `effort`: as Part 1 (medium / unknown → default); xhigh / max / a thinking budget → high; adaptive → default.
+  * `domain` keeps the four Part 1 levels: Terminal-Bench, SWE-bench Verified, MLE-bench → coding; OSWorld → web (GUI agents);
+    tau2 / tau3 → customer_service. A new level would change the release × domain test's df and its comparison with Part 1.
+  * `provider`: providers with ≥ 2 fitted models are levels; the rest are pooled as "Other".
+  * Release dates: HAL models keep `model_meta.csv`; others from Epoch `all_ai_models.csv`, with six documented proxies.
+* **Exclusions from the fit** (all kept in `tasks.csv`): AssistantBench (as Part 1); multi-model / unstated backbones;
+  benchmarks with < 3 runs or < 2 models among eligible runs (tau3 banking: 1 run); runs whose per-task data could not be found.
+* **Comparison (REPORT §6.2).** Original `c028` vs (a) the expanded selected model and (b) `c028`'s formula refit on the expanded
+  data. Side-by-side fixed effects (release per year), variance components, agreement of the BLUPs of shared levels, and how each
+  fit reproduces the 174 HAL runs (conditional and fixed-only). `R/13_expanded_fit.R`, `R/14_expanded_report.R`, `R/15_expanded_compare.R`.
+* **H1 (GAIA official leaderboard, 26 runs) is deferred (user decision, 2026-12-07).** `gaia-benchmark/submissions_public` is
+  gated and no HF token was available. The collector `scripts/expanded/collect_H1_gaia.py` is written but not run. To add H1:
+  accept the dataset terms on HF, `hf auth login`, run the collector, then rerun `build_expanded.py` and `R/13`–`R/15`
+  (≈15 min). About 11 of the 26 runs have multi-model or unstated backbones and would be excluded from the fit anyway.
+  The GAIA `Level` and Online-Mind2Web metadata annotations are gated too and are not collected (they are not model inputs).
+  H1 is also the only source of *other generalist harnesses on GAIA* (Magentic-One, OWL, Alita, AWorld, Langfun, InfantAgent,
+  h2oGPTe, TapeAgents, AutoGen, FRIDAY, …), i.e. the only head-to-head with HAL Generalist outside CORE-Bench (Claude Code).
+  In the fit without H1, the non-HAL generalists are coding agents (Codex CLI, Claude Code, OpenCode, Terminus 2,
+  mini-SWE-agent) on coding / science-coding benchmarks plus 3 computer-use reference agents on Online-Mind2Web.
+* *Selection outcome (recorded after the fits).* 64/64 valid and converged (52 min on 64 cores); 48 singular. Selected `c023`
+  (Part 1's `c028` minus `(1|scaffold:benchmark)`), non-singular; `c028` is +1.5 AIC, `c032` +3.5, best log-release candidate +21.

@@ -1,0 +1,64 @@
+Generalized linear mixed model fit by maximum likelihood (Laplace
+  Approximation) [glmerMod]
+ Family: binomial  ( logit )
+Formula: cbind(k, n - k) ~ provider + reasoning_model + release_years_z +  
+    effort + generalist + benchmark + domain:release_years_z +  
+    (1 | task) + (1 | run) + (1 | model) + (1 | scaffold) + (1 |  
+    model:benchmark) + (1 | model:scaffold)
+   Data: d
+Control: CTRL
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  49880.3   50216.6  -24902.2   49804.3     51479 
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-12.3113  -0.3928  -0.0435   0.3751  28.9043 
+
+Random effects:
+ Groups          Name        Variance Std.Dev.
+ task            (Intercept) 5.4381   2.3320  
+ run             (Intercept) 0.1592   0.3990  
+ model:scaffold  (Intercept) 0.1854   0.4305  
+ model:benchmark (Intercept) 0.1011   0.3179  
+ model           (Intercept) 0.3252   0.5703  
+ scaffold        (Intercept) 0.6723   0.8199  
+Number of obs: 51517, groups:  
+task, 2422; run, 357; model:scaffold, 221; model:benchmark, 180; model, 52; scaffold, 36
+
+Fixed effects:
+                                       Estimate Std. Error z value Pr(>|z|)    
+(Intercept)                             2.12307    0.51417   4.129 3.64e-05 ***
+providerAnthropic                       0.24340    0.28188   0.863 0.387867    
+providerGoogle                         -0.20762    0.37046  -0.560 0.575184    
+providerDeepSeek                       -0.57460    0.43725  -1.314 0.188805    
+providerAlibaba                        -0.21429    0.48873  -0.438 0.661044    
+providerMoonshot                        0.50582    0.58189   0.869 0.384701    
+providerOther                          -0.50484    0.61390  -0.822 0.410874    
+providerZhipu                           0.50467    0.64317   0.785 0.432652    
+reasoning_modelTRUE                    -0.21003    0.38348  -0.548 0.583897    
+release_years_z                         3.96160    0.51789   7.649 2.02e-14 ***
+effortdefault                          -0.04376    0.23597  -0.185 0.852877    
+effortlow                              -0.18389    0.20655  -0.890 0.373306    
+efforthigh                              0.13877    0.10506   1.321 0.186522    
+generalistTRUE                          0.08808    0.38577   0.228 0.819397    
+benchmarkCORE-Bench Hard               -2.45792    0.47969  -5.124 2.99e-07 ***
+benchmarkCORE-Bench Hard v1.1           0.81910    0.63215   1.296 0.195069    
+benchmarkMLE-bench                     -2.72284    0.98374  -2.768 0.005643 ** 
+benchmarkOnline Mind2Web               -1.15089    0.53465  -2.153 0.031349 *  
+benchmarkOSWorld-Verified              -2.43742    0.68944  -3.535 0.000407 ***
+benchmarkSciCode                       -7.49964    0.83125  -9.022  < 2e-16 ***
+benchmarkScienceAgentBench             -3.74361    0.46291  -8.087 6.11e-16 ***
+benchmarkSWE-bench Verified            -1.13948    0.53698  -2.122 0.033836 *  
+benchmarkSWE-bench Verified Mini       -2.08522    0.36031  -5.787 7.15e-09 ***
+benchmarkTAU-bench Airline             -1.71614    0.52121  -3.293 0.000993 ***
+benchmarktau2-bench airline            -0.18370    0.88508  -0.208 0.835575    
+benchmarktau2-bench retail             -0.53229    0.85721  -0.621 0.534631    
+benchmarktau2-bench telecom             1.23629    0.85237   1.450 0.146942    
+benchmarkTerminal-Bench 2.0            -3.38761    0.50975  -6.646 3.02e-11 ***
+benchmarkUSACO                         -1.16646    0.58179  -2.005 0.044966 *  
+release_years_z:domaincustomer_service -2.88435    0.80983  -3.562 0.000369 ***
+release_years_z:domainscience          -2.06794    0.57092  -3.622 0.000292 ***
+release_years_z:domainweb              -1.53085    0.58382  -2.622 0.008738 ** 
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1

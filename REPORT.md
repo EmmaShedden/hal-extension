@@ -505,7 +505,168 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
   - The two judges agree with the manual review only partly: 20 tasks flagged by both, 39 by either, 25 by the manual review.
   - Outputs: `results/ext3_judge/`, `results/part2/judge_*`.
 
-## 6. Limitations
+## 6. Expanded Dataset
+
+**Question.** Does the Part 1 model still describe agent performance when the HAL paper data is pooled with every other
+public source of per-task agent results on overlapping benchmarks, models and scaffolds? And how much does the fit change?
+No holdout / interpolation is run on the expanded data. Design: DESIGN.md "Expanded dataset", logged before the expanded fits were seen.
+
+**Data.** `expanded_dataset/runs.csv` lists 236 runs from 8 source groups. Per-task data was collected following
+`expanded_dataset/tasks_generation_instructions.md`, with one collector per source in `scripts/expanded/`.
+`scripts/expanded/build_expanded.py` merges them with the original HAL paper runs into `data/expanded/tasks.csv.gz`, in the instructions' schema.
+
+| Source | Listed | Collected | In fit | Benchmarks | Collected headline vs published |
+|---|---|---|---|---|---|
+| HAL paper (original Part 1) | 186 | 186 | 174 | 8 HAL benchmarks | exact (§1) |
+| A. HAL leaderboard, post-paper | 48 (+11 already paper runs) | 48 | 46 | CORE, GAIA, SWE Mini, SciCode, SAB, TAU | exact, from the original extraction |
+| B. Terminal-Bench 2.0 (HF `yoonholee/terminalbench-trajectories`) | 40 | 33 | 33 | Terminal-Bench 2.0 | within 2.3 pp; 7 agent × model pairs absent from the dataset |
+| C. SWE-bench experiments repo (+ S3 reports, HF live-SWE-agent) | 22 | 22 | 22 | SWE-bench Verified | 21 exact; Gemini 3 Pro v2 70.6 vs 69.6 (S3 reports) |
+| D. Epoch AI Inspect logs (`summaries.json` by range reads) | 8 | 8 | 8 | SWE-bench Verified | exact (errored samples unscored, as Epoch does) |
+| E. τ²/τ³-bench (Sierra S3 trajectories) | 25 | 25 | 24 | τ² airline / retail / telecom (τ³ banking: 1 run) | 24 exact; Gemini 3 Flash airline 67.0 vs 82.5 (file from an older evaluator commit; flagged) |
+| F. OSWorld-Verified (HF zips, `result.txt` / `traj.jsonl` by range reads) | 10 | 10 | 9 | OSWorld-Verified | — (no per-run headline in `runs.csv`) |
+| G. MLE-bench grading reports | 5 | 5 | 5 | MLE-bench (any medal) | within 0.3 pp |
+| H. Independent runs (Online-Mind2Web paper + vendors, AgentRewardBench, CORE v1.1, τ-bench authors) | 41 | 41 | 36 | Online Mind2Web, AssistantBench, CORE v1.1, TAU Airline | exact except ABP (86.0 over all 300 tasks vs 90.53 excluding 15 "impossible") and AgentRewardBench (paper uses 27 tasks) |
+| H1. GAIA official leaderboard | 26 | 0 | 0 | GAIA | **deferred**: gated HF dataset, no token (DESIGN.md) |
+| **Total** | **411** | **378** | **357** | **16 in fit** | |
+
+* **Fit set: 357 runs, 51,517 run × task rows, 75,833 attempts**, against 21,333 in Part 1. It covers 16 benchmarks, 52 models (37 new),
+  10 providers, 36 scaffolds and 2,422 tasks. Release dates run from 2024-06-20 to 2026-07-16; Part 1 covered 2024-12-26 to 2025-08-21.
+* **Excluded from the fit** (kept in `tasks.csv`):
+  * AssistantBench, 18 runs, as in Part 1;
+  * multi-model or unstated backbones, 2 runs: Browser Use Cloud, and Sonnet 4.6 + Opus 4.7 on OSWorld;
+  * τ³ banking, 1 run.
+* **Sources by type.** 5 papers (213 runs, 174 of them HAL), 6 leaderboards (142 runs) and 2 vendor self-reports (2 runs).
+* **Coding choices** (DESIGN.md has the full list):
+  * one canonical id per model; HAL zips keep HAL's labels;
+  * success = score ≥ 0.5 (only OSWorld and one vendor judge give fractions);
+  * repeated trials as binomial counts `cbind(k, n − k)`, which for n = 1 is exactly the Part 1 likelihood;
+  * shared task instances share a task level. SWE-bench Verified Mini is a subset of Verified; GAIA, Online-Mind2Web and TAU Airline ids match across sources.
+  * New benchmarks are mapped onto Part 1's four domains: Terminal-Bench, SWE-bench Verified and MLE-bench → coding; OSWorld → web; τ² → customer service.
+  * `generalist` now also covers 8 general-purpose harnesses besides HAL Generalist: Codex CLI, Claude Code, OpenCode, Terminus 2, mini-SWE-agent v1/v2, and the Anthropic / OpenAI computer-use agents.
+  * Release dates come from Epoch, with 6 flagged proxies.
+
+### 1. Part 1: full-data fit and quality of fit
+
+The pipeline is unchanged from Part 1: `R/13_expanded_fit.R`, then `R/14_expanded_report.R`.
+* The same 64 candidates and validity filter, and the PF-3 rule: lowest AIC among converged fits, with zero-variance components kept.
+* All 64 candidates pass the filter and all converge. 48 are singular. The fits took 52 minutes on 64 cores.
+
+**Selected formula (`c023`).**
+```
+cbind(k, n - k) ~ provider + reasoning_model + release_years_z + effort + generalist + benchmark
+                  + release_years_z:domain
+                  + (1|task) + (1|run) + (1|model) + (1|scaffold) + (1|model:benchmark) + (1|model:scaffold)
+```
+* `c023` is Part 1's `c028` without `(1|scaffold:benchmark)`.
+* It is **non-singular**, unlike every Part 1 candidate.
+* Runners-up:
+  * `c028`, ΔAIC +1.5. Its `scaffold:benchmark` SD is 2e-4, so it is the same fit plus a parameter.
+  * `c030`, +2.0, adds a zero `model:effort`.
+  * The best candidate without domain slopes is +9.7; the best with a log release date is +21.
+* Files: `results/expanded/candidate_metrics.csv`, `results/expanded/part1/`.
+
+**Quality of fit** (in sample; attempts expanded to Bernoulli outcomes)
+
+| Metric | Conditional | Fixed only | Part 1 conditional / fixed only |
+|---|---|---|---|
+| Brier | 0.101 | 0.212 | 0.113 / 0.215 |
+| Log-loss | 0.320 | 0.639 | 0.353 / 0.633 |
+| 0/1 error at 0.5 | 14.4 % | 31.8 % | 16.3 % / 32.4 % |
+| AUC | 0.937 | 0.753 | 0.910 / 0.646 |
+| Run-accuracy MAE (pp) | **1.13** | 13.1 | 1.28 / 12.4 |
+| Run accuracy, corr(pred, obs) | 0.998 | 0.846 | 0.995 / 0.710 |
+| Nakagawa R², marginal / conditional | 0.288 / 0.770 | | 0.219 / 0.702 |
+
+* As in Part 1, the conditional run-level fit is near-perfect by construction, because each run has its own effect.
+  * By benchmark the MAE is 0.1–2.7 pp. It is largest for SWE-bench Verified Mini (2.7), CORE v1.1 (2.5) and TAU Airline (1.8).
+  * By source, the HAL runs come out at 1.37 pp, against 1.29 in Part 1.
+* The fixed part explains more than in Part 1: marginal R² is 0.29 against 0.22, and fixed-only AUC 0.75 against 0.65. This is mostly the release-date slope, which is now estimated over 25 months instead of 8.
+* **DHARMa.**
+  * Row-level uniformity p = 0.10.
+  * Row-level dispersion is 1.07 with p < 0.001. Unlike Part 1, this test is informative here: 11 % of rows (40 % of attempts) hold repeated trials (n > 1). Repeated trials of one task in one run are slightly more alike than the model assumes. A `(1|run:task)` term is outside the Part 1 candidate class, so this is left as a limitation.
+  * The run-aggregated tests (uniformity p = 1e-13, dispersion 1.00, p = 0.82) have the same interpretability problem described in §3.
+
+**Variance components and random-term LRTs** (heredity blocks as in §3; single variances use the halved p)
+
+| Term | SD | Share | Part 1 SD | χ² (df) | p |
+|---|---|---|---|---|---|
+| task | 2.33 | 53.5 % | 2.16 | 26,133 (1) | < 1e-300 |
+| scaffold | **0.82** | 6.6 % | ≈ 0 | 105.6 (2), with model × scaffold | 1e-23 |
+| model | **0.57** | 3.2 % | ≈ 0 | 64.3 (3), with model × benchmark and model × scaffold | 7e-14 |
+| model × scaffold | 0.43 | 1.8 % | 0.44 | 20.3 (1) | 3e-6 |
+| run | 0.40 | 1.6 % | 0.43 | 109.7 (1) | 6e-26 |
+| model × benchmark | 0.32 | 1.0 % | 0.41 | 5.2 (1) | 0.011 |
+| scaffold × benchmark | — (dropped by selection; 2e-4 in `c028`) | | 0.39 | | |
+
+* **Model and scaffold now carry constant abilities.** With 52 models and 36 scaffolds, the plain model and scaffold intercepts are well away from zero. In Part 1, with 15 models and 10 scaffolds, the covariates and the interaction terms absorbed them.
+* Task difficulty still dominates, and the run, model × scaffold and model × benchmark SDs are close to Part 1's.
+* **Scaffold abilities** (`blup_scaffold.csv`, logits):
+  * At the bottom are the two HAL GAIA scaffolds, HF Open Deep Research (−1.9) and HAL Generalist (−1.4), then the Epoch SWE-bench agent (−1.1), Browser-Use and SeeAct (−1.0).
+  * At the top are SWE-Agent (+0.95), Droid (+0.91), the HAL SciCode scaffolds (+0.5 to +0.8) and the vendor Aside agent (+1.3, SE 0.64).
+
+**Fixed effects: drop-one LRTs** (null models keep the hereditary random structure, as in §3)
+
+| Term | χ² | df | p | ΔAIC when dropped | Part 1 χ² (df), p |
+|---|---|---|---|---|---|
+| benchmark | 160.1 | 15 | 2e-26 | +130.1 | 40.4 (7), 1e-6 |
+| release date (+ domain slopes) | 48.4 | 4 | 8e-10 | +40.4 | 14.0 (4), 0.007 |
+| release × domain | 15.7 | 3 | 0.001 | +9.7 | 11.5 (3), 0.009 |
+| provider | 6.0 | 7 | 0.54 | −8.0 | 17.4 (3), 6e-4 |
+| effort | 4.8 | 3 | 0.18 | −1.2 | 5.2 (3), 0.16 |
+| generalist | 0.25 | 1 | 0.61 | −1.7 | 5.5 (1), 0.019 |
+| reasoning model | 0.29 | 1 | 0.59 | −1.7 | 0.1 (1), 0.72 |
+
+Release-date slopes, converted to logits per year (Part 1 values in brackets):
+
+| | coding | science | web | customer service |
+|---|---|---|---|---|
+| per year | **3.90** (2.56) | 1.87 (0.89) | 2.39 (−0.46) | 1.06 (0.33) |
+
+* All four slopes are now positive. Coding is the steepest, and the web slope is no longer flat.
+* Benchmarks, centred on the mean of all 16 (`benchmark_effects_centered.csv`, logits; figure below, the counterpart of the §3 figure, with new benchmarks as open markers):
+  * hardest: SciCode −5.7, ScienceAgentBench −2.0, Terminal-Bench 2.0 −1.6;
+  * easiest: τ² telecom +3.0, CORE v1.1 +2.6, GAIA +1.8.
+  * SWE-bench Verified Mini comes out *harder* than full Verified (−0.3 vs +0.6), although its 50 tasks share their difficulty terms with the full set. The gap is a harness or source effect (HAL's SWE-bench runs against the SWE-bench leaderboard and Epoch). The benchmark fixed effect absorbs it, because neither the Part 1 formula nor `c023` has a source term.
+
+![Estimated benchmark difficulty, expanded dataset](results/expanded/figures/benchmark_difficulty.png)
+
+### 2. Part 2: increasing the dataset
+
+`R/15_expanded_compare.R` compares the Part 1 model (`c028` on 174 runs) with the expanded selected model (`c023`). It also refits `c028`'s own formula on the expanded data (`expanded_c028`), a like-for-like check that gives the same answers to two decimals. Outputs: `results/expanded/compare/`.
+
+**What stays the same**
+
+* **Task difficulty.** For the 1,084 HAL tasks, the task estimates from the two fits correlate at **0.97**.
+* **Run effects.** The run effects of the 174 HAL runs correlate at 0.95. The model × scaffold and model × benchmark effects of shared cells correlate at 0.89 and 0.87.
+* **Benchmark ordering.** For the 8 HAL benchmarks, the estimated marginal means correlate at 0.97. All levels shift up by 2–3 logits because the reference point for release date moved from 1.33 to 1.66 years after 2024-01-01.
+* **Model ranking.** For the 15 Part 1 models, total model ability (provider + reasoning + release term + model effect) correlates at 0.90 (Spearman 0.86).
+  * The biggest change is gpt-oss-120b. It falls from 3rd to 9th; it had only 4 CORE-Bench runs in Part 1 and is weak on its 2 new runs (Terminal-Bench, SWE-bench Verified). DeepSeek-V3.1 (1 run in both fits) rises from 9th to 4th.
+* **HAL in-sample fit.** On the 174 HAL runs, the conditional run MAE is 1.37 pp against 1.29, AUC 0.904 against 0.910 and Brier 0.116 against 0.113. Pooling costs the HAL runs almost nothing.
+* **Effort and reasoning model.** Both are null in both fits.
+
+**What changes**
+
+| Finding in Part 1 | Expanded data | Why |
+|---|---|---|
+| Release × domain slopes, p = 0.009; web slope ≈ 0 | p = 0.001; all slopes positive; coding 3.9 logits/yr | 3× the release-date range and 37 new models; the slope is no longer identified from 8 months of 15 models |
+| Provider matters, LRT p = 6e-4 (Google −1.1, DeepSeek −1.0 vs OpenAI) | p = 0.54; Google −0.2, DeepSeek −0.6, both n.s. | With release date well identified, provider adds nothing. Part 1's provider effect was partly a date effect: Google's and DeepSeek's models in Part 1 are older |
+| Generalist scaffold worse, −1.1 logits, LRT p = 0.019 | +0.09, p = 0.61 | The flag changed meaning. It now pools HAL Generalist with 8 coding and computer-use harnesses. HAL Generalist's own scaffold effect is −1.4, so the HAL Generalist penalty survives, as a scaffold random effect |
+| `(1|model)` and `(1|scaffold)` exactly zero; ability only benchmark- or pairing-specific | Model SD 0.57, scaffold SD 0.82; both blocks p < 1e-13 | Enough models and scaffolds to separate a constant ability from the covariates and interactions |
+| `scaffold:benchmark` SD 0.39 (p = 0.04) | Zero; dropped by AIC | Once scaffolds have constant abilities, their benchmark-specific deviations are not needed |
+| Fixed-only HAL run MAE 12.4 pp | 14.7 pp on the same 174 runs | The covariate part is now fit to 16 benchmarks and 13 sources. It describes HAL runs less specifically (GAIA 17.7 → 29.4 pp, TAU 12.5 → 19.7 pp, Online Mind2Web 9.0 → 16.8 pp), and more of each HAL scaffold's level sits in its own scaffold effect |
+
+* **Net effect.** Increasing the data mostly *re-attributes* variance. Inferences that rested on 15 models and 8 months (provider, the generalist penalty as a fixed effect, a flat web slope) do not hold up. The task-level structure (task difficulty, run effects, benchmark ordering) is stable.
+* The expanded fit should give better ability estimates for new models and scaffolds, because model and scaffold abilities are now estimated rather than set to zero. This was not tested: as requested, no holdout was run. The out-of-time HAL test set of §4 is now partly training data (35 of its 48 runs are in section A), so it can no longer serve as a test set.
+
+**Limitations specific to the expanded fit.**
+* **Heterogeneous grading.** HAL's WebJudge, human labels (Online-Mind2Web paper, ABP), vendor LLM judges (Aside), different SWE-bench harnesses and τ² evaluator versions all count as the same outcome. Only the run and scaffold effects absorb the differences. A source or grader term, or dropping vendor-graded runs, is the obvious sensitivity check.
+* **Repeated trials** are slightly overdispersed (DHARMa 1.07). A `(1|run:task)` term would address it.
+* **New benchmarks are thinly covered.** Most new benchmarks have one source and few scaffolds (τ²: one scaffold; MLE-bench: 2 scaffolds and 4 models), so their benchmark effects are confounded with that source's harness.
+* **Domain mapping.** The domain mapping of OSWorld (web) and MLE-bench (coding) is a judgment call.
+* **Proxy dates.** Six release dates are proxies.
+* **GAIA (H1) is missing.** It is the only source of other generalist harnesses on GAIA; DESIGN.md records how to add it.
+
+## 7. Limitations
 * **Selection on all the data.** The formula was chosen on the full paper data, so the Part 2 holdout reuses a design selected with the held-out cells present. The user specified this. The effect is small because only 64 candidates were compared.
 * **Post-fit design changes.** PF-2 (after the statistical audit) and PF-3 (a user decision on heredity and keep-it-maximal) changed the random structure and selection rule after results were seen.
   * Each was logged in DESIGN.md before its own results were inspected.
@@ -518,7 +679,7 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 * **Run-level dependence** is now modelled by `(1|run)`. No valid run-level goodness-of-fit test is available for this crossed design (§3, DHARMa), so it rests on the AIC and LRT evidence.
 * **Small-sample inference.** χ² p-values for model-level fixed effects (provider, release date) rest on 15 models and are optimistic.
 
-## 7. Reproduction
+## 8. Reproduction
 ```
 conda env create -f environment.yml                        # fa26-hal (R 4.4.3, lme4 2.0.6, python 3.11)
 python -I scripts/extract_hal_traces.py data/meta/hf_tree.json data/raw/hal_slim data/tmp_zips 12
@@ -543,6 +704,12 @@ python -I scripts/extract_call_timing.py --merge data/raw/call_timing_all data/p
 ./run_R.sh R/11_ap_interactions.R full; for k in cell task summary; do ./run_R.sh R/11_ap_interactions.R $k 46; done   # E1b
 ./run_R.sh R/08_judge_refit.R              # E3 (then 04_holdout.R with judge_* variants)
 ./run_R.sh R/09_latent_factors.R; python scripts/make_report_tables.py
+# Expanded dataset (section 6); collectors read untrusted downloads with python -I, each source in its own data/expanded/raw/<dir>
+python -I scripts/expanded/extract_hal_section_a.py data/expanded/raw/a_zips.txt data/expanded/raw/A_hal data/expanded/raw/A_tmp 8
+for s in B_tbench C_swebench D_epoch E_tau2 F_osworld G_mlebench H_misc; do python -I scripts/expanded/collect_$s.py; done   # see each script's docstring for its download step
+python -I scripts/expanded/build_expanded.py
+./run_R.sh R/13_expanded_fit.R 64; ./run_R.sh R/14_expanded_report.R 24; ./run_R.sh R/15_expanded_compare.R
+python scripts/make_benchmark_difficulty_figure.py --expanded
 python scripts/make_figures.py; python scripts/make_task_holdout_figures.py; python -I scripts/make_holdout_curve_figure.py
 ```
 * **Fitted models.** All are saved as `.Rds` under `fits/`: 64 candidates, 240 cell-holdout refits (main + 3 judge variants), 60 task-holdout refits, 420 holdout-curve refits, the runtime and extension fits. `run_pf2.sh` reruns everything after Part 1 selection. The folder is gitignored because of its size, and the scripts regenerate it.
