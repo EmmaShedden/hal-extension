@@ -21,7 +21,8 @@ EPOCH_KEY = {
     "gemini-2.5-pro-preview": "gemini-2.5-pro-preview-03-25", "gemini-2.5-pro": "gemini-2.5-pro",
     "gemini-3-pro-preview": "gemini-3-pro-preview",
 }
-DOMAIN = {"SWE-bench Verified Mini": "coding", "USACO": "coding", "SciCode": "coding",
+# Domains follow the HAL paper (Kapoor et al., ICLR 2026, Table 3): SciCode is "Scientific Research", not coding.
+DOMAIN = {"SWE-bench Verified Mini": "coding", "USACO": "coding", "SciCode": "science",
           "CORE-Bench Hard": "science", "ScienceAgentBench": "science", "GAIA": "web",
           "Online Mind2Web": "web", "TAU-bench Airline": "customer_service", "AssistantBench": "web",
           "ColBench": "coding"}

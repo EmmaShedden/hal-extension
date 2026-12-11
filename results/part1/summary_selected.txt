@@ -9,46 +9,46 @@ Formula: success ~ provider + reasoning_model + release_years_z + effort +
 Control: CTRL
 
       AIC       BIC    logLik -2*log(L)  df.resid 
-  18730.4   18945.5   -9338.2   18676.4     21306 
+  18731.2   18946.3   -9338.6   18677.2     21306 
 
 Scaled residuals: 
     Min      1Q  Median      3Q     Max 
--5.6740 -0.4488 -0.1764  0.3965 15.9036 
+-5.6810 -0.4489 -0.1771  0.3966 16.0586 
 
 Random effects:
  Groups             Name        Variance  Std.Dev. 
  task               (Intercept) 4.647e+00 2.156e+00
- run                (Intercept) 1.821e-01 4.268e-01
- model:scaffold     (Intercept) 1.904e-01 4.364e-01
- model:benchmark    (Intercept) 1.610e-01 4.013e-01
- scaffold:benchmark (Intercept) 1.526e-01 3.906e-01
- model              (Intercept) 1.321e-09 3.634e-05
- scaffold           (Intercept) 9.807e-10 3.132e-05
+ run                (Intercept) 1.808e-01 4.252e-01
+ model:scaffold     (Intercept) 1.939e-01 4.403e-01
+ model:benchmark    (Intercept) 1.642e-01 4.052e-01
+ scaffold:benchmark (Intercept) 1.513e-01 3.890e-01
+ model              (Intercept) 5.995e-10 2.448e-05
+ scaffold           (Intercept) 5.699e-09 7.549e-05
 Number of obs: 21333, groups:  
 task, 1084; run, 174; model:scaffold, 95; model:benchmark, 80; scaffold:benchmark, 15; model, 15; scaffold, 10
 
 Fixed effects:
                                        Estimate Std. Error z value Pr(>|z|)    
-(Intercept)                             0.34093    0.45328   0.752 0.451975    
-providerAnthropic                       0.21872    0.28275   0.774 0.439213    
-providerGoogle                         -1.10671    0.34716  -3.188 0.001433 ** 
-providerDeepSeek                       -1.01759    0.29271  -3.476 0.000508 ***
-reasoning_modelTRUE                    -0.12745    0.33734  -0.378 0.705574    
-release_years_z                         1.02496    0.33380   3.071 0.002136 ** 
-effortdefault                          -0.03760    0.30000  -0.125 0.900269    
-effortlow                              -0.21794    0.24335  -0.896 0.370494    
-efforthigh                              0.07286    0.13729   0.531 0.595624    
-generalistTRUE                         -1.10305    0.32222  -3.423 0.000619 ***
-benchmarkCORE-Bench Hard               -1.88844    0.60251  -3.134 0.001723 ** 
-benchmarkOnline Mind2Web               -1.29997    0.54268  -2.395 0.016599 *  
-benchmarkSciCode                       -5.84495    0.69034  -8.467  < 2e-16 ***
-benchmarkScienceAgentBench             -2.29401    0.56544  -4.057 4.97e-05 ***
-benchmarkSWE-bench Verified Mini       -1.60287    0.59634  -2.688 0.007191 ** 
-benchmarkTAU-bench Airline             -0.48575    0.67626  -0.718 0.472578    
-benchmarkUSACO                         -0.52316    0.56781  -0.921 0.356863    
-release_years_z:domaincustomer_service -0.91489    0.53622  -1.706 0.087976 .  
-release_years_z:domainscience          -0.77258    0.40187  -1.922 0.054546 .  
-release_years_z:domainweb              -1.22741    0.43516  -2.821 0.004794 ** 
+(Intercept)                             0.33075    0.45329   0.730 0.465593    
+providerAnthropic                       0.23057    0.28361   0.813 0.416234    
+providerGoogle                         -1.10162    0.34841  -3.162 0.001568 ** 
+providerDeepSeek                       -1.00017    0.29503  -3.390 0.000699 ***
+reasoning_modelTRUE                    -0.13787    0.33828  -0.408 0.683599    
+release_years_z                         1.06944    0.36874   2.900 0.003729 ** 
+effortdefault                          -0.02560    0.30016  -0.085 0.932035    
+effortlow                              -0.21216    0.24267  -0.874 0.381960    
+efforthigh                              0.07648    0.13692   0.559 0.576451    
+generalistTRUE                         -1.10494    0.32201  -3.431 0.000601 ***
+benchmarkCORE-Bench Hard               -1.88281    0.60207  -3.127 0.001765 ** 
+benchmarkOnline Mind2Web               -1.29122    0.54223  -2.381 0.017252 *  
+benchmarkSciCode                       -5.87954    0.68972  -8.525  < 2e-16 ***
+benchmarkScienceAgentBench             -2.26758    0.56464  -4.016 5.92e-05 ***
+benchmarkSWE-bench Verified Mini       -1.59330    0.59608  -2.673 0.007519 ** 
+benchmarkTAU-bench Airline             -0.47585    0.67527  -0.705 0.481008    
+benchmarkUSACO                         -0.50159    0.56783  -0.883 0.377049    
+release_years_z:domaincustomer_service -0.92969    0.55087  -1.688 0.091470 .  
+release_years_z:domainscience          -0.69661    0.41114  -1.694 0.090202 .  
+release_years_z:domainweb              -1.25953    0.45783  -2.751 0.005940 ** 
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 optimizer (nloptwrap) convergence code: 0 (OK)

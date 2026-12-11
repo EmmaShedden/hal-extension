@@ -1,96 +1,96 @@
 level,blup
-o4-mini:SWE-Agent,0.64362876066015
-claude-3.7-sonnet:HAL Generalist Agent,0.617759064411655
-claude-opus-4.1:HAL Generalist Agent,0.561179868293356
-gpt-5:HF Open Deep Research,0.416952095561159
-gpt-5:USACO Episodic + Semantic,0.390300658894352
-claude-opus-4.1:CORE-Agent,0.389303757153243
-o4-mini:Scicode Zero Shot Agent,0.386275243138493
-deepseek-v3:USACO Episodic + Semantic,0.371497909888101
-o3:Scicode Tool Calling Agent,0.366431790787973
-deepseek-r1:USACO Episodic + Semantic,0.343960507310787
-claude-3.7-sonnet:SWE-Agent,0.324063806168608
-claude-opus-4:HF Open Deep Research,0.322404972501908
-deepseek-r1:SAB Self-Debug,0.314004599219117
-claude-opus-4:HAL Generalist Agent,0.267014576373302
-o3:SWE-Agent,0.26607209241767
-gpt-5:SeeAct,0.262538745863293
-gemini-2.5-pro-preview:CORE-Agent,0.225631303212571
-deepseek-v3:Browser-Use,0.218807878805911
-deepseek-v3:Scicode Zero Shot Agent,0.197510700942495
-o3:SAB Self-Debug,0.194543377787199
-gpt-4.1:Scicode Zero Shot Agent,0.170732684658311
-gemini-2.0-flash:Browser-Use,0.166244049535355
-o3:SeeAct,0.16526887688124
-gpt-4.1:SWE-Agent,0.158450812629547
-o4-mini:HAL Generalist Agent,0.154564914182307
-deepseek-v3:SAB Self-Debug,0.149373752472998
-o4-mini:SeeAct,0.135501742027914
-claude-3.7-sonnet:Scicode Tool Calling Agent,0.121005354914759
-claude-3.7-sonnet:Browser-Use,0.119306446910203
-gemini-2.0-flash:SWE-Agent,0.110371430255071
-deepseek-r1:Browser-Use,0.109407327490287
-deepseek-v3:CORE-Agent,0.101120178618964
-o4-mini:HF Open Deep Research,0.0948432118405287
-claude-sonnet-4:Browser-Use,0.0945952143767234
-claude-opus-4.1:Scicode Tool Calling Agent,0.0848436015630168
-deepseek-v3.1:CORE-Agent,0.0795063257849049
-deepseek-v3:HAL Generalist Agent,0.0789743804448156
-gpt-5:SAB Self-Debug,0.0708498977360802
-gpt-4.1:CORE-Agent,0.0691565184311142
-gemini-2.0-flash:SeeAct,0.0684774692750528
-o4-mini:Scicode Tool Calling Agent,0.0611278841053154
-gpt-4.1:Browser-Use,0.0582964183399538
-gemini-2.0-flash:HAL Generalist Agent,0.0524373805416461
-deepseek-v3:SWE-Agent,0.0490104492076034
-gpt-5:Scicode Tool Calling Agent,0.0486355444528067
-claude-3.7-sonnet:SAB Self-Debug,0.0444552767071425
-gemini-2.0-flash:Scicode Tool Calling Agent,0.0398215097570778
-gemini-2.0-flash:Scicode Zero Shot Agent,0.0303186936861098
-claude-sonnet-4:CORE-Agent,0.0265457024692646
-o3:Scicode Zero Shot Agent,0.0218203824072947
-o3:USACO Episodic + Semantic,0.019812009142553
-gpt-5:CORE-Agent,0.017153727501394
-gpt-4.1:HF Open Deep Research,0.00261945805855689
-deepseek-r1-0528:HAL Generalist Agent,-0.00613007017943202
-deepseek-r1:HAL Generalist Agent,-0.0114626880532209
-o4-mini:USACO Episodic + Semantic,-0.0245731744161674
-gpt-5:SWE-Agent,-0.0268442605070823
-gemini-2.0-flash:USACO Episodic + Semantic,-0.0296425275145159
-claude-opus-4:SWE-Agent,-0.0319569492637471
-gpt-4.1:SAB Self-Debug,-0.0360122734986191
-gemini-2.0-flash:CORE-Agent,-0.0389588749598079
-gemini-2.0-flash:SAB Self-Debug,-0.0434108884911257
-gpt-4.1:USACO Episodic + Semantic,-0.052009915749185
-claude-sonnet-4:SeeAct,-0.0522495018984686
-claude-3.7-sonnet:CORE-Agent,-0.054998901269959
-gpt-5:Browser-Use,-0.0550006019235464
-o3:CORE-Agent,-0.0896274643640035
-deepseek-v3:HF Open Deep Research,-0.100348715513367
-deepseek-v3:Scicode Tool Calling Agent,-0.102257438223739
-deepseek-r1:HF Open Deep Research,-0.105805785256615
-claude-opus-4.1:SAB Self-Debug,-0.13148363852079
-o4-mini:SAB Self-Debug,-0.148009055047488
-deepseek-r1-0528:Scicode Tool Calling Agent,-0.149005911426757
-o3:Browser-Use,-0.151341172973799
-gpt-4.1:SeeAct,-0.154632486661474
-deepseek-r1-0528:Scicode Zero Shot Agent,-0.158440674204085
-claude-opus-4.1:SWE-Agent,-0.164080977376782
-gpt-4.1:Scicode Tool Calling Agent,-0.167776140956502
-o3:HF Open Deep Research,-0.209066366094012
-o4-mini:CORE-Agent,-0.209235892003098
-deepseek-r1:CORE-Agent,-0.209388329089986
-claude-3.7-sonnet:Scicode Zero Shot Agent,-0.232222738801664
-gpt-oss-120b:HAL Generalist Agent,-0.263119457986809
-gpt-5:HAL Generalist Agent,-0.263834633555813
-gemini-2.0-flash:HF Open Deep Research,-0.286825114259048
-claude-opus-4.1:USACO Episodic + Semantic,-0.292942956109364
-o3:HAL Generalist Agent,-0.316112734093726
-claude-3.7-sonnet:SeeAct,-0.322444537715373
-claude-3.7-sonnet:HF Open Deep Research,-0.377979898431097
-gpt-4.1:HAL Generalist Agent,-0.381504259085212
-gpt-oss-120b:CORE-Agent,-0.463868650249747
-claude-opus-4.1:HF Open Deep Research,-0.47325680297129
-o4-mini:Browser-Use,-0.493720030885658
-claude-3.7-sonnet:USACO Episodic + Semantic,-0.569817534389124
-deepseek-r1:SWE-Agent,-0.607797500044514
+o4-mini:SWE-Agent,0.65746869732952
+claude-3.7-sonnet:HAL Generalist Agent,0.634939646532746
+claude-opus-4.1:HAL Generalist Agent,0.544049283888286
+gpt-5:HF Open Deep Research,0.418222967152368
+o4-mini:Scicode Zero Shot Agent,0.404790088702739
+gpt-5:USACO Episodic + Semantic,0.381708113526865
+deepseek-v3:USACO Episodic + Semantic,0.379638433597116
+claude-opus-4.1:CORE-Agent,0.372175305495054
+o3:Scicode Tool Calling Agent,0.358357745618958
+deepseek-r1:USACO Episodic + Semantic,0.348823033646439
+claude-3.7-sonnet:SWE-Agent,0.333624280804025
+deepseek-r1:SAB Self-Debug,0.331964706981245
+claude-opus-4:HF Open Deep Research,0.32555523183991
+o3:SWE-Agent,0.272479124813311
+claude-opus-4:HAL Generalist Agent,0.26794096854521
+gpt-5:SeeAct,0.26279906316671
+gemini-2.5-pro-preview:CORE-Agent,0.233796994013878
+claude-opus-4.1:Scicode Tool Calling Agent,0.229117254326153
+deepseek-v3:Browser-Use,0.218909352065502
+o3:SAB Self-Debug,0.196388987683211
+gpt-4.1:Scicode Zero Shot Agent,0.179885044864024
+deepseek-v3:SAB Self-Debug,0.171300974061763
+gemini-2.0-flash:Browser-Use,0.168753145859439
+o3:SeeAct,0.167383049211843
+gpt-4.1:SWE-Agent,0.163889989770395
+o4-mini:HAL Generalist Agent,0.16328294939484
+deepseek-v3:Scicode Zero Shot Agent,0.153111995273099
+o4-mini:SeeAct,0.139935437354164
+gpt-5:Scicode Tool Calling Agent,0.130535294403362
+claude-3.7-sonnet:Browser-Use,0.122357722964947
+deepseek-v3:CORE-Agent,0.121037129683339
+gemini-2.0-flash:SWE-Agent,0.118034772601998
+deepseek-r1:Browser-Use,0.107362135275677
+deepseek-v3:HAL Generalist Agent,0.0962477083181844
+o4-mini:HF Open Deep Research,0.0955631024921657
+claude-sonnet-4:Browser-Use,0.0945947784058255
+gpt-4.1:CORE-Agent,0.0729769462260362
+gemini-2.0-flash:SeeAct,0.0692445297090785
+gemini-2.0-flash:HAL Generalist Agent,0.0659990105825619
+claude-3.7-sonnet:Scicode Tool Calling Agent,0.0613659103880195
+gpt-4.1:Browser-Use,0.0603994518073256
+claude-3.7-sonnet:SAB Self-Debug,0.0593752539115311
+deepseek-v3.1:CORE-Agent,0.0563710668025136
+deepseek-v3:SWE-Agent,0.054056391802662
+o4-mini:Scicode Tool Calling Agent,0.0452640078175959
+gpt-5:SAB Self-Debug,0.0427950765000301
+o3:Scicode Zero Shot Agent,0.029556232449359
+claude-sonnet-4:CORE-Agent,0.0211548009339812
+o3:USACO Episodic + Semantic,0.0193177612906268
+gemini-2.0-flash:Scicode Tool Calling Agent,0.00719074220312242
+gemini-2.0-flash:Scicode Zero Shot Agent,0.00688977994888822
+gpt-4.1:HF Open Deep Research,0.00104282106105354
+gpt-5:CORE-Agent,0.00099153139147732
+deepseek-r1:HAL Generalist Agent,-0.00305674317321638
+deepseek-r1-0528:HAL Generalist Agent,-0.0141579106988609
+o4-mini:USACO Episodic + Semantic,-0.0224323346906171
+gemini-2.0-flash:USACO Episodic + Semantic,-0.0248192275875305
+gemini-2.0-flash:CORE-Agent,-0.0252008448945494
+gemini-2.0-flash:SAB Self-Debug,-0.0292295299685905
+gpt-5:SWE-Agent,-0.0339140797187632
+claude-opus-4:SWE-Agent,-0.034459240727037
+gpt-4.1:SAB Self-Debug,-0.0349662143096148
+claude-3.7-sonnet:CORE-Agent,-0.0419047074052298
+gpt-4.1:USACO Episodic + Semantic,-0.051375573577913
+claude-sonnet-4:SeeAct,-0.0541796270619935
+gpt-5:Browser-Use,-0.0582009886773487
+o3:CORE-Agent,-0.0889410687560361
+deepseek-v3:HF Open Deep Research,-0.10175281234506
+deepseek-r1:HF Open Deep Research,-0.109295365119947
+deepseek-r1-0528:Scicode Tool Calling Agent,-0.141411180187337
+deepseek-r1-0528:Scicode Zero Shot Agent,-0.141660851307147
+deepseek-v3:Scicode Tool Calling Agent,-0.145039339680608
+o4-mini:SAB Self-Debug,-0.148111812921479
+o3:Browser-Use,-0.152699265762716
+gpt-4.1:SeeAct,-0.1557269990507
+claude-opus-4.1:SAB Self-Debug,-0.168471420867859
+claude-opus-4.1:SWE-Agent,-0.178322667237793
+gpt-4.1:Scicode Tool Calling Agent,-0.179737828735717
+deepseek-r1:CORE-Agent,-0.192774272149627
+o4-mini:CORE-Agent,-0.206487125967344
+o3:HF Open Deep Research,-0.210138154126714
+claude-3.7-sonnet:Scicode Zero Shot Agent,-0.263699754278929
+gpt-oss-120b:HAL Generalist Agent,-0.281212067546322
+gpt-5:HAL Generalist Agent,-0.281837335556666
+gemini-2.0-flash:HF Open Deep Research,-0.289073439186514
+claude-opus-4.1:USACO Episodic + Semantic,-0.309480201863166
+o3:HAL Generalist Agent,-0.316124295158381
+claude-3.7-sonnet:SeeAct,-0.323832469769177
+claude-3.7-sonnet:HF Open Deep Research,-0.378072130418942
+gpt-4.1:HAL Generalist Agent,-0.37895372046272
+claude-opus-4.1:HF Open Deep Research,-0.479170622267916
+gpt-oss-120b:CORE-Agent,-0.485611408580322
+o4-mini:Browser-Use,-0.494026826469754
+claude-3.7-sonnet:USACO Episodic + Semantic,-0.567951351373377
+deepseek-r1:SWE-Agent,-0.613862591108423

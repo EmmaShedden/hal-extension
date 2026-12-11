@@ -58,7 +58,7 @@ programmatically for all runs.
 
 * **Excluded on purpose**: model **size / training compute** (size unknown for 10 of 15 paper models, all closed weights; Epoch compute missing for 8; Agent Psychometrics
   excluded compute for the same reason, and CPP's zero-fill of missing values would inject false information);
-  **benchmark domain** (with only 8 benchmarks each benchmark is its own domain, apart from coding: SWE, USACO, SciCode, SAB. Domain is a coarsening of the
+  **benchmark domain** (with only 8 benchmarks each benchmark is its own domain, apart from coding: SWE, USACO, and science: CORE-Bench, SAB, SciCode. Domain is a coarsening of the
   `benchmark` fixed effect and so is collinear with it. It enters only as an alternative to `benchmark` in the candidate set below);
   run cost (only known after a run, so not usable for interpolation).
 
@@ -69,8 +69,10 @@ Response `success ~ ...`, `family = binomial(link = "logit")`.
   `provider + reasoning_model + RD + effort + generalist + BENCH`, where
   * `RD` ∈ {`release_date` (linear), `log_release_age` (log days since earliest release + 30)}: the log-transform choice;
   * `BENCH` ∈ {`benchmark`, `benchmark + domain:release`}: does capability growth differ by domain?
-    (domain: coding = SWE-bench Verified Mini, USACO, SciCode; science = CORE-Bench Hard, ScienceAgentBench;
+    (domain: coding = SWE-bench Verified Mini, USACO; science = CORE-Bench Hard, ScienceAgentBench, SciCode;
     web = GAIA, Online Mind2Web; customer-service = TAU-bench Airline; interaction of domain with RD)
+    *Amended 2026-12-06:* SciCode moved from coding to science to follow the HAL paper's Table 3 domains
+    (the HAL leaderboard also groups it under "Scientific Programming"); results fitted before this date used SciCode = coding.
 * **Random part** (always included: `(1|task) + (1|model) + (1|scaffold)`, the IRT core), plus every subset of
   {`(1|model:benchmark)`, `(1|scaffold:benchmark)`, `(1|model:scaffold)`, `(1|model:effort)`} → 16 random structures.
 * Total: 2 × 2 × 16 = **64 candidates**.

@@ -1,81 +1,81 @@
 level,blup
-o4-mini:ScienceAgentBench,0.466828124671776
-o4-mini:SciCode,0.378346469254663
-claude-3.7-sonnet:SWE-bench Verified Mini,0.377168408686035
-claude-opus-4:SWE-bench Verified Mini,0.373380218151841
-o4-mini:GAIA,0.367618699267058
-claude-opus-4.1:SWE-bench Verified Mini,0.358746868995238
-gpt-5:GAIA,0.35259555331166
-claude-opus-4.1:CORE-Bench Hard,0.330306300801581
-gpt-5:USACO,0.330057765018638
-o3:SciCode,0.328325463019898
-deepseek-v3:USACO,0.314157219703587
-deepseek-v3:SWE-bench Verified Mini,0.308436266563649
-deepseek-r1:USACO,0.29087021430935
-deepseek-r1:ScienceAgentBench,0.265537999647321
-claude-3.7-sonnet:CORE-Bench Hard,0.237284153844922
-gpt-4.1:CORE-Bench Hard,0.234456423310859
-gpt-4.1:GAIA,0.222593830613186
-claude-3.7-sonnet:TAU-bench Airline,0.207939645067777
-gemini-2.0-flash:Online Mind2Web,0.198492260094568
-gemini-2.5-pro-preview:CORE-Bench Hard,0.190805118975586
-gemini-2.0-flash:TAU-bench Airline,0.189721349598033
-claude-opus-4:TAU-bench Airline,0.189145877670181
-deepseek-v3:Online Mind2Web,0.185034889901951
-o3:ScienceAgentBench,0.180934072500072
-gpt-5:Online Mind2Web,0.175504638242069
-o3:CORE-Bench Hard,0.168688474588513
-o4-mini:CORE-Bench Hard,0.165258305651762
-gpt-5:TAU-bench Airline,0.118386993853121
-deepseek-r1:Online Mind2Web,0.0925203100870794
-deepseek-v3:SciCode,0.0805509247479761
-claude-opus-4.1:SciCode,0.0717479944496094
-deepseek-v3.1:CORE-Bench Hard,0.0672345270124503
-deepseek-v3:CORE-Bench Hard,0.0602131127772906
-gpt-5:ScienceAgentBench,0.0599142183485401
-deepseek-v3:TAU-bench Airline,0.0595790247705059
-gemini-2.0-flash:SciCode,0.0593140653464202
-gpt-5:SciCode,0.0411286497646009
-claude-sonnet-4:Online Mind2Web,0.0358096531486234
-claude-sonnet-4:CORE-Bench Hard,0.0224483741653813
-deepseek-v3:GAIA,0.0210006948206878
-o3:USACO,0.0167540261824179
-o3:Online Mind2Web,0.0117779632670569
-gpt-4.1:SciCode,0.00250020127858231
-deepseek-r1-0528:CORE-Bench Hard,-0.00518389404866055
-deepseek-r1:GAIA,-0.0199527884068134
-o4-mini:USACO,-0.0207803057524533
-claude-opus-4.1:TAU-bench Airline,-0.024031744616672
-gemini-2.0-flash:USACO,-0.0250672043665845
-gemini-2.0-flash:ScienceAgentBench,-0.036710419278924
-gemini-2.0-flash:SWE-bench Verified Mini,-0.050156131694508
-o3:TAU-bench Airline,-0.0627455870395853
-gpt-4.1:Online Mind2Web,-0.0814665993414934
-gpt-4.1:USACO,-0.0867346337566069
-claude-opus-4:GAIA,-0.0911078301432879
-gemini-2.0-flash:GAIA,-0.0929107702136792
-claude-3.7-sonnet:SciCode,-0.0940509843383782
-deepseek-r1:TAU-bench Airline,-0.103027914118563
-claude-opus-4.1:ScienceAgentBench,-0.111189143235443
-gpt-4.1:ScienceAgentBench,-0.133133959747925
-gpt-5:CORE-Bench Hard,-0.149857852793479
-claude-3.7-sonnet:GAIA,-0.170065614269337
-claude-3.7-sonnet:Online Mind2Web,-0.17178373316415
-o3:GAIA,-0.176796979356976
-claude-3.7-sonnet:ScienceAgentBench,-0.184428981862587
-gemini-2.0-flash:CORE-Bench Hard,-0.184474412677594
-gpt-4.1:TAU-bench Airline,-0.194329314399002
-gpt-5:SWE-bench Verified Mini,-0.19983570714996
-deepseek-v3:ScienceAgentBench,-0.214028417043672
-o4-mini:SWE-bench Verified Mini,-0.236194444441933
-o3:SWE-bench Verified Mini,-0.240471684692917
-gpt-4.1:SWE-bench Verified Mini,-0.245216110697605
-claude-opus-4.1:USACO,-0.247727220459481
-deepseek-r1-0528:SciCode,-0.259992215240906
-o4-mini:Online Mind2Web,-0.302927307742938
-deepseek-r1:SWE-bench Verified Mini,-0.307243092994601
-o4-mini:TAU-bench Airline,-0.31041821379341
-deepseek-r1:CORE-Bench Hard,-0.359997516046711
-claude-opus-4.1:GAIA,-0.400209630983087
-claude-3.7-sonnet:USACO,-0.481866216679413
-gpt-oss-120b:CORE-Bench Hard,-0.614777517617865
+o4-mini:ScienceAgentBench,0.470096185827453
+claude-3.7-sonnet:SWE-bench Verified Mini,0.384093207844975
+o4-mini:SciCode,0.381189875464688
+o4-mini:GAIA,0.377289416703802
+claude-opus-4:SWE-bench Verified Mini,0.373955790404356
+gpt-5:GAIA,0.354229329313726
+claude-opus-4.1:SWE-bench Verified Mini,0.353618697313466
+o3:SciCode,0.328558015878881
+gpt-5:USACO,0.323301730578934
+deepseek-v3:USACO,0.321548739014656
+deepseek-v3:SWE-bench Verified Mini,0.317596260733649
+claude-opus-4.1:CORE-Bench Hard,0.29591969235546
+deepseek-r1:USACO,0.29544850226428
+deepseek-r1:ScienceAgentBench,0.281169722242809
+claude-3.7-sonnet:CORE-Bench Hard,0.264725515011925
+gpt-4.1:CORE-Bench Hard,0.244572054751059
+gpt-4.1:GAIA,0.229947201925127
+claude-3.7-sonnet:TAU-bench Airline,0.208544757130237
+gemini-2.0-flash:Online Mind2Web,0.201580887747158
+gemini-2.5-pro-preview:CORE-Bench Hard,0.198022965952825
+claude-opus-4.1:SciCode,0.194059288247057
+gemini-2.0-flash:TAU-bench Airline,0.193431193744385
+claude-opus-4:TAU-bench Airline,0.18918715490498
+deepseek-v3:Online Mind2Web,0.185413329857718
+o3:ScienceAgentBench,0.180796330036014
+o3:CORE-Bench Hard,0.17768808503256
+o4-mini:CORE-Bench Hard,0.177463593334432
+gpt-5:Online Mind2Web,0.17329186677302
+gpt-5:TAU-bench Airline,0.120813586713655
+gpt-5:SciCode,0.110561670257166
+deepseek-r1:Online Mind2Web,0.0909343105457351
+deepseek-v3:CORE-Bench Hard,0.0898695996862297
+deepseek-v3:TAU-bench Airline,0.0586253834642469
+deepseek-v3.1:CORE-Bench Hard,0.0477455490359979
+gpt-5:ScienceAgentBench,0.0362468645606704
+claude-sonnet-4:Online Mind2Web,0.0342310993872588
+claude-sonnet-4:CORE-Bench Hard,0.0179178369797213
+deepseek-v3:GAIA,0.0166139372577356
+o3:USACO,0.0163618886653334
+o3:Online Mind2Web,0.012436970638862
+gemini-2.0-flash:SciCode,0.0119260162880497
+deepseek-v3:SciCode,0.00683743266368832
+gpt-4.1:SciCode,0.000124690116254218
+deepseek-r1-0528:CORE-Bench Hard,-0.0119915633650838
+o4-mini:USACO,-0.0189998911980761
+gemini-2.0-flash:USACO,-0.0210215579557761
+deepseek-r1:GAIA,-0.0236034868567454
+claude-opus-4.1:TAU-bench Airline,-0.0245452077767733
+gemini-2.0-flash:ScienceAgentBench,-0.0247570258214812
+gemini-2.0-flash:SWE-bench Verified Mini,-0.0455436655708041
+o3:TAU-bench Airline,-0.0618704098627283
+gpt-4.1:Online Mind2Web,-0.0807411734345194
+gpt-4.1:USACO,-0.089170948624008
+claude-opus-4:GAIA,-0.0896460242061687
+gemini-2.0-flash:GAIA,-0.091732510889902
+deepseek-r1:TAU-bench Airline,-0.105723684237469
+gpt-4.1:ScienceAgentBench,-0.135555462994475
+claude-opus-4.1:ScienceAgentBench,-0.142693068314472
+gemini-2.0-flash:CORE-Bench Hard,-0.166467001334129
+claude-3.7-sonnet:GAIA,-0.17035404404272
+claude-3.7-sonnet:Online Mind2Web,-0.170646449476469
+claude-3.7-sonnet:SciCode,-0.171374093362082
+claude-3.7-sonnet:ScienceAgentBench,-0.172073360995057
+gpt-5:CORE-Bench Hard,-0.177959093176707
+o3:GAIA,-0.177984241052953
+deepseek-v3:ScienceAgentBench,-0.193976368970639
+gpt-4.1:TAU-bench Airline,-0.195795007170594
+gpt-5:SWE-bench Verified Mini,-0.209451957856643
+o4-mini:SWE-bench Verified Mini,-0.237105090021798
+deepseek-r1-0528:SciCode,-0.239758271877101
+o3:SWE-bench Verified Mini,-0.242573919859747
+gpt-4.1:SWE-bench Verified Mini,-0.246590565934338
+claude-opus-4.1:USACO,-0.26212564338182
+o4-mini:Online Mind2Web,-0.299910729762693
+deepseek-r1:SWE-bench Verified Mini,-0.307629288103371
+o4-mini:TAU-bench Airline,-0.311978233605608
+deepseek-r1:CORE-Bench Hard,-0.341415061754066
+claude-opus-4.1:GAIA,-0.405851188203539
+claude-3.7-sonnet:USACO,-0.4810472931453
+gpt-oss-120b:CORE-Bench Hard,-0.64948935611995
