@@ -1030,6 +1030,25 @@ Pairwise differences in slope (logits per year, Tukey-adjusted over the 4 domain
   * SWE-bench Lite sits at −0.34 [−2.7, 2.0] (3 runs).
   * The τ² intervals roughly double (SE 1.5–1.6 vs 0.85); the point estimates barely move. The τ² benchmarks have a single scaffold, so their effects are
     confounded with that scaffold's random effect and with the customer-service slope. Why this grew with the added (coding-only) data was not diagnosed.
+* **Pairwise benchmark contrasts** (`R/24`, `results/expanded/part1/contrasts_benchmark_tukey.csv`; Tukey-adjusted over 136 pairs, logit scale, as Part 1's `R/03`).
+  Evaluated at the mean release date (2025-07-08): contrasts between benchmarks of different domains depend on that date through the domain slopes.
+  **31 of 136 are significant** (p < 0.05). Each row lists the benchmarks the row benchmark is harder than (logit difference, Tukey p).
+  **Bold** marks the 9 contrasts that were also significant in Part 1 (of its 28 pairs among the 8 HAL benchmarks). All 9 remain significant.
+
+  | Harder benchmark | Significantly harder than |
+  |---|---|
+  | SciCode | **GAIA** 7.3 (7e-11), **Online Mind2Web** 6.1 (2e-9), **USACO** 5.9 (1e-7), **TAU-bench Airline** 5.9 (4e-7), **CORE-Bench Hard** 5.0 (1e-5), **SWE-bench Verified Mini** 4.7 (3e-5), **ScienceAgentBench** 3.8 (0.007); CORE v1.1 8.2 (4e-13), SWE-bench Verified 6.0 (1e-10), τ² telecom 8.6 (9e-7), τ² airline 7.6 (9e-5), τ² retail 7.0 (3e-4), OSWorld-Verified 4.7 (4e-4), Terminal-Bench 2.0 3.8 (0.002), SWE-bench Lite 5.9 (0.005). Every benchmark except MLE-bench |
+  | ScienceAgentBench | **GAIA** 3.5 (7e-11); CORE v1.1 4.5 (2e-6), SWE-bench Verified 2.3 (0.021), TAU-bench Airline 2.1 (0.013; Part 1 p = 0.17), Online Mind2Web 2.3 (0.041; Part 1 p = 0.69) |
+  | Terminal-Bench 2.0 | CORE v1.1 4.4 (5e-10), GAIA 3.5 (3e-5), SWE-bench Verified 2.2 (5e-4), Online Mind2Web 2.3 (0.011), τ² telecom 4.8 (0.031) |
+  | CORE-Bench Hard | **GAIA** 2.3 (0.002); CORE v1.1 3.2 (0.002) |
+  | SWE-bench Verified Mini | GAIA 2.6 (3e-9; Part 1 p = 0.13); CORE v1.1 3.5 (7e-5) |
+  | OSWorld-Verified | CORE v1.1 3.5 (0.008) |
+  | τ² retail | τ² telecom 1.7 (0.006) |
+
+  * Three Part 1 pairs become significant only with the added data: GAIA vs SWE-bench Verified Mini, and ScienceAgentBench vs TAU-bench Airline and vs Online Mind2Web.
+  * The pattern is SciCode below everything else (except MLE-bench: 5 runs, SE 1.0), then a hard tier of ScienceAgentBench and Terminal-Bench 2.0.
+    At the easy end, CORE v1.1 and GAIA separate from several benchmarks; τ² telecom has the highest mean but, with SE 1.3, separates only from SciCode, Terminal-Bench 2.0 and τ² retail.
+    CORE-Bench Hard and its v1.1 rerun differ by 3.2 logits, a version / grading effect.
 * **Scaffolds** (`results/expanded/figures/scaffold_ability.png`).
   * Multi-SWE-bench's three modified agents spread widely: MSWE-agent −1.40, MopenHands −0.73, MagentLess +0.47.
   * The 2024 SWE-agent (+0.99) matches HAL's SWE-Agent (+0.96).
@@ -1165,7 +1184,7 @@ for s in I_mswe I_swebench_repl I_openhands; do python -I scripts/expanded/colle
 python -I scripts/expanded/collect_D_epoch.py --from-dedicated; python -I scripts/expanded/collect_F_osworld.py --from-dedicated
 python -I scripts/expanded/build_expanded.py      # also runs check_duplicates.py and writes corrections_applied.csv
 ./run_R.sh R/13_expanded_fit.R 64; ./run_R.sh R/14_expanded_report.R 24; ./run_R.sh R/15_expanded_compare.R; ./run_R.sh R/16_expanded_generalist_slope.R
-./run_R.sh R/21_expanded_domain_slopes.R; ./run_R.sh R/17_ruan_pca_simulated.R 500
+./run_R.sh R/21_expanded_domain_slopes.R; ./run_R.sh R/24_expanded_benchmark_contrasts.R; ./run_R.sh R/17_ruan_pca_simulated.R 500
 ./run_R.sh R/18_expanded_holdout.R 60; ./run_R.sh R/19_expanded_holdout_hal_subset.R; ./run_R.sh R/20_expanded_holdout_curve.R 80
 python scripts/make_benchmark_difficulty_figure.py --expanded; python scripts/make_scaffold_ability_figure.py [--by-domain]
 python scripts/make_domain_slope_figures.py; python scripts/make_ruan_pca_figure.py; python -I scripts/make_holdout_curve_figure.py expanded
