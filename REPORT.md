@@ -967,8 +967,8 @@ The design is §6.4's, unchanged (formula `c023`; 10 / 25 / 50 % of cells; 20 re
 
 * **Refit error rises by 0.2–0.7 pp, and every baseline rises more.** The refit's gain over the additive model is 2.6 / 2.2 / 2.2 pp (§6.4: 2.3 / 2.1 / 1.7),
   and its gain over the benchmark mean is 4.8–6.7 pp (§6.4: 3.2–4.5).
-* **The rise is concentrated in SWE-bench Verified** (refit 8.9 pp vs 6.7 in §6.4). The 45 new SWE-bench runs span 2 % to 75 % resolved, across 2023–2025 models and 13 scaffolds,
-  so the benchmark mean there is a poor guess (20.8 pp vs 8.7). The refit cuts that error by more than half.
+* **The rise is concentrated in SWE-bench Verified** (refit 8.9 pp vs 6.7 in §6.4). The 45 new SWE-bench runs (2 % to 53 % resolved, models from 2023-11 to 2025-04, 8 new scaffolds) sit far below
+  the 2025–26 submissions of sources C and D (mostly 60–80 %), so the benchmark mean there is a poor guess (20.8 pp vs 8.7). The refit cuts that error by more than half.
   The other benchmarks are within about 1 pp of §6.4, except MLE-bench, which improves (5.8 vs 9.0).
   OSWorld-Verified is still the worst (21.5 pp, no better than the additive baseline).
   SWE-bench Lite (3 runs, 37 held-out predictions) is 12.8 pp, worse than its benchmark mean (11.4).
