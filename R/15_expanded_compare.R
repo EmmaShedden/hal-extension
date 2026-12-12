@@ -29,7 +29,7 @@ fwrite(vc, file.path(out, "variance_components.csv"))
 # Original task labels are "<benchmark>::<id>"; expanded labels use the task set ("SWE-bench Verified Mini" -> "SWE-bench Verified").
 fix_task <- function(x) sub("^SWE-bench Verified Mini::", "SWE-bench Verified::", x)
 fix_scaf <- function(x) gsub("Scicode ", "SciCode ", x)
-runs_map <- fread(path("data/expanded/analysis_runs.csv"))[, .(run_key, run_id)]
+runs_map <- fread(file.path(EXP_DATA, "analysis_runs.csv"))[, .(run_key, run_id)]
 bl <- rbindlist(lapply(c("expanded_selected", "expanded_c028"), function(k) {
   r0 <- ranef(m0); r1 <- ranef(M[[k]])
   rbindlist(lapply(intersect(names(r0), names(r1)), function(g) {
@@ -51,7 +51,7 @@ pr <- readRDS(file.path(EXP_FITS, "pred_selected.Rds"))
 L1 <- load_expanded_data(scaling = s1); d1 <- L1$d
 d1$p2 <- predict(m2, type = "response"); d1$p2f <- predict(m2, type = "response", re.form = NA)
 d1 <- merge(d1, pr[, .(run, task, p1 = p, p1f = p_fixed)], by = c("run", "task"))
-runs <- fread(path("data/expanded/analysis_runs.csv"))
+runs <- fread(file.path(EXP_DATA, "analysis_runs.csv"))
 d1[, source_file := runs$run_id[match(run, runs$run_key)]]
 h <- d1[origin == "HAL"]
 r0 <- d0[, .(obs = mean(success), p0 = mean(p0), p0f = mean(p0f)), by = .(source_file = as.character(run), benchmark)]

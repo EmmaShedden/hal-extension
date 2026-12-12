@@ -5,14 +5,19 @@
 #  * provider has extra levels (providers with >= 2 fitted models; the rest pooled as "Other").
 #  * benchmark has 16 levels (reference GAIA); domain keeps the 4 Part 1 levels.
 source("R/common.R")
-EXP_DIR <- path("results/expanded"); dir.create(EXP_DIR, showWarnings = FALSE, recursive = TRUE)
-EXP_FITS <- path("fits/expanded"); dir.create(EXP_FITS, showWarnings = FALSE, recursive = TRUE)
+# EXP_VARIANT (env): "" = all sources (expanded_dataset/incidental_sources/runs.csv, a superset of the dedicated list);
+#   "dedicated" = dedicated sources only (expanded_dataset/dedicated_sources/runs.csv; REPORT section 6). Selects the data / results / fits folders.
+EXP_VARIANT <- Sys.getenv("EXP_VARIANT"); stopifnot(EXP_VARIANT %in% c("", "dedicated"))
+EXP_SFX <- if (EXP_VARIANT == "dedicated") "_dedicated" else ""
+EXP_DATA <- path(paste0("data/expanded", EXP_SFX))
+EXP_DIR <- path(paste0("results/expanded", EXP_SFX)); dir.create(EXP_DIR, showWarnings = FALSE, recursive = TRUE)
+EXP_FITS <- path(paste0("fits/expanded", EXP_SFX)); dir.create(EXP_FITS, showWarnings = FALSE, recursive = TRUE)
 RESP <- "cbind(k, n - k)"
 
 load_expanded_data <- function(origins = NULL, scaling = NULL) {
-  runs <- fread(path("data/expanded/analysis_runs.csv"))[in_fit == TRUE]
+  runs <- fread(file.path(EXP_DATA, "analysis_runs.csv"))[in_fit == TRUE]
   if (!is.null(origins)) runs <- runs[origin %in% origins]
-  tasks <- fread(path("data/expanded/analysis_tasks.csv.gz"))
+  tasks <- fread(file.path(EXP_DATA, "analysis_tasks.csv.gz"))
   d <- merge(tasks, runs[, .(run_key, origin, benchmark, domain, scaffold, generalist, model, provider = provider_f,
                              reasoning_model, effort, release_date)], by = "run_key")
   d[, run := run_key]

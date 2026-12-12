@@ -13,8 +13,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 EXPANDED = len(sys.argv) > 1 and sys.argv[1] == "expanded"
+SFX = "_dedicated" if os.environ.get("EXP_VARIANT", "") == "dedicated" else ""  # EXP_VARIANT as in R/expanded_common.R
 if EXPANDED:
-    IN, OUT, TAB, N_CELLS, YMAX = "results/expanded/part2_curve", "results/expanded/figures", "results/expanded/tables", 345, 20
+    IN, OUT, TAB, YMAX = f"results/expanded{SFX}/part2_curve", f"results/expanded{SFX}/figures", f"results/expanded{SFX}/tables", 20
+    N_CELLS = pd.read_csv(f"{IN}/holdout_metrics.csv").pipe(lambda m: int(round((m.n_held_cells / m.frac).median())))  # cells in the pool
 else:
     IN, OUT, TAB, N_CELLS, YMAX = "results/part2_curve", "results/figures", "results/tables", 172, 20
 os.makedirs(OUT, exist_ok=True); os.makedirs(TAB, exist_ok=True)
@@ -114,7 +116,7 @@ if EXPANDED:
     ax.axhline(fh, color="C7", ls="-.", lw=1.8, label="Run-to-run noise floor on HAL runs (model based, expanded fit)")
     ax.set_xticks(pcts); ax.set_xticklabels([f"{p}%" for p in pcts]); ax.set_xlim(-1, 94); ax.set_ylim(0, YMAX)
     ax.tick_params(labelsize=12); ax.grid(True)
-    ax.set_xlabel("Cells held out, % of the training data's cells (172 HAL / 345 expanded)", fontsize=13)
+    ax.set_xlabel(f"Cells held out, % of the training data's cells (172 HAL / {N_CELLS} expanded)", fontsize=13)
     ax.set_ylabel("Run-accuracy MAE on held-out HAL runs (pp)", fontsize=13)
     ax.set_title("Held-out HAL runs: models trained on HAL vs expanded data", fontsize=15)
     for d_, col_ in ((hh, "run_mae_pp"), (hs, "expanded")):

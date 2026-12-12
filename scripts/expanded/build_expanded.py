@@ -8,10 +8,10 @@ Decisions are documented in REPORT.md section 6 and DESIGN.md (Expanded dataset)
 import csv, glob, gzip, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
-from common import P, COLS
+from common import P, COLS, RUNS_CSV, DATA
 
 HAL_URL = "https://huggingface.co/datasets/agent-evals/hal_traces"
-OUT = P("data", "expanded")
+OUT = DATA
 
 # ---------------------------------------------------------------- canonical models
 # canonical -> (release_date, provider, reasoning_model, date_source). HAL-paper models keep data/processed/model_meta.csv.
@@ -121,7 +121,7 @@ def main():
     pick = uns[m].source_file.iloc[0] if m.sum() == 1 else uns.sort_values("hf_first_upload").source_file.iloc[0]
     hal_runs.loc[hal_runs.source_file == pick, "split"] = "paper"
     paper = hal_runs[hal_runs.split == "paper"]
-    ex = pd.read_csv(P("expanded_dataset", "runs.csv"), dtype=str)
+    ex = pd.read_csv(RUNS_CSV, dtype=str)
 
     # ---- runs_all: expanded rows (H2 rows get a per-agent run_id suffix, since six rows share one file path)
     H2COL = {"OpenAI Operator (product)": "Operator", "SeeAct": "SeeAct", "Browser Use": "Browser_Use", "Agent-E": "Agent-E"}
@@ -162,7 +162,7 @@ def main():
     a = a.assign(source_url=a.run_id.map(dict(zip(ex.run_id, ex.source_url))), trial=1, score=a.success,
                  annotations="steps=LLM calls;cost_flag_2x_possible=1")
     parts.append(a[COLS])
-    for f in sorted(glob.glob(P("data", "expanded", "parts", "*.csv.gz"))):
+    for f in sorted(glob.glob(os.path.join(DATA, "parts", "*.csv.gz"))):
         parts.append(pd.read_csv(f, dtype={"task_id": str, "run_id": str}))
     tasks = pd.concat(parts, ignore_index=True)
     key = set(zip(runs_all.source_url, runs_all.run_id))

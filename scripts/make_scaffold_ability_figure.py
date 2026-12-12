@@ -22,7 +22,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BYDOM = "--by-domain" in sys.argv[1:]
-IN, OUT, RUNS = "results/expanded/part1", "results/expanded/figures", "data/expanded/analysis_runs.csv"
+SFX = "_dedicated" if os.environ.get("EXP_VARIANT", "") == "dedicated" else ""  # EXP_VARIANT as in R/expanded_common.R
+IN, OUT, RUNS = f"results/expanded{SFX}/part1", f"results/expanded{SFX}/figures", f"data/expanded{SFX}/analysis_runs.csv"
 os.makedirs(OUT, exist_ok=True)
 
 bl = pd.read_csv(f"{IN}/blup_scaffold.csv").set_index("level")

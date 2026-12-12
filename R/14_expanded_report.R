@@ -61,7 +61,7 @@ tm <- rbind(cbind(pred = "conditional", attempt_metrics(d$p, d$k, d$n)), cbind(p
 rl <- run_level_bin(d); rlf <- run_level_bin(d, "p_fixed")
 tm$run_mae_pp <- c(mean(rl$abs_err_pp), mean(rlf$abs_err_pp)); tm$run_cor <- c(cor(rl$obs, rl$pred), cor(rlf$obs, rlf$pred))
 fwrite(tm, file.path(out, "in_sample_metrics.csv"))
-runs <- fread(path("data/expanded/analysis_runs.csv"))
+runs <- fread(file.path(EXP_DATA, "analysis_runs.csv"))
 rl <- merge(rl, runs[, .(run = run_key, section, model, scaffold, effort, reported_acc_pct, obs_acc_pct)], by = "run")
 rl$pred_fixed <- rlf$pred[match(rl$run, rlf$run)]
 fwrite(rl, file.path(out, "run_level_fit.csv"))

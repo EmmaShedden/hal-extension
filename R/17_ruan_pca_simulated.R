@@ -31,7 +31,7 @@ pca_impute <- function(S, maxit = 1000, tol = 1e-4) {
 pc_share <- function(P, scale = FALSE) { s <- prcomp(P, center = TRUE, scale. = scale)$sdev^2; s / sum(s) }
 
 run_fit <- function(tag) {
-  out <- file.path(OUT, tag); dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  out <- file.path(OUT, if (tag == "expanded") paste0(tag, EXP_SFX) else tag); dir.create(out, recursive = TRUE, showWarnings = FALSE)
   if (tag == "expanded") {
     d <- copy(load_expanded_data(scaling = readRDS(file.path(EXP_DIR, "scaling.Rds")))$d)
     m <- readRDS(file.path(EXP_FITS, "selected_model.Rds")); d[, `:=`(succ = k, att = n)]
