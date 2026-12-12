@@ -315,18 +315,19 @@ All values are in pp unless labelled otherwise.
    * TAU-bench remains the hardest benchmark to fill in, and its broken tasks (E3) add noise.
 
 ## 4d. Part 2c: cell-holdout error vs holdout fraction (added on request; design in DESIGN.md)
-**Setup.** This is Section 4's cell holdout, extended to 10 fractions: 5 / 10 / 20 / 25 / 40 / 50 / 60 / 75 / 80 / 90 % of the 172 cells.
+**Setup.** This is Section 4's cell holdout, extended to 11 fractions: 1 / 5 / 10 / 20 / 25 / 40 / 50 / 60 / 75 / 80 / 90 % of the 172 cells. The 1 % fraction was added later on request (2026-12-12; DESIGN.md).
 * The formula (`c028`), cell definition, prediction rule and metrics are unchanged.
 * **Repetitions** scale with 1 / fraction, so that every mean has an SE of about 0.25 pp:
-  * 120 at 5 %, 60 at 10 %, 30 at 20 and 25 %, 20 from 40 % up.
+  * 240 at 1 % (2 cells per split; added later), 120 at 5 %, 60 at 10 %, 30 at 20 and 25 %, 20 from 40 % up.
   * The pre-registered top-up rule (SE > 0.35 pp doubles the repetitions once) fired at 60, 80 and 90 %, so each of those has 40.
-  * 420 refits in all. The 60 Part 2 splits (seeds 1–60) are re-drawn and reproduce Section 4 exactly; the rest use seeds 3001–3360.
+  * At 1 % the SE is 0.26 pp, so the top-up rule did not fire.
+  * 660 refits in all. The 60 Part 2 splits (seeds 1–60) are re-drawn and reproduce Section 4 exactly; the rest use seeds 3001–3600 (3361–3600 for 1 %). Adding 1 % left every other split unchanged.
 * **Two rules that matter only at high fractions** (DESIGN.md Part 2c):
   * A held-out set is redrawn until the training cells cover every level of benchmark, provider, effort, reasoning and generalist. This took 0.1 / 0.2 / 4.1 redraws on average at 75 / 80 / 90 %, and none below that.
   * A refit that errors falls back to bobyqa, then to `nAGQ = 0`. Only 14 of the 40 splits at 90 % needed this; all of them succeeded with bobyqa, and none failed outright.
 * **Two baselines were added to Part 2's.**
   * The grand mean of training cell accuracies.
-  * The mean of training cells with the same model on the same benchmark (other scaffolds or efforts). When there is none, it falls back to the additive model: for 11 % of held-out cells at 5 %, rising to 84 % at 90 %.
+  * The mean of training cells with the same model on the same benchmark (other scaffolds or efforts). When there is none, it falls back to the additive model: for 11–15 % of held-out cells at 1–5 %, rising to 84 % at 90 %.
 * **Run-to-run noise floor.** Only 2 of the 172 cells were run twice. Their two runs differ by 4.4 pp (DeepSeek-R1 on CORE-Bench) and 1.5 pp (Claude Opus 4.1 on SciCode). Two pairs are too few for a reference line, so the plotted floor is model-based:
   * It is the MAE of an oracle that knows every full-data parameter except the run's own `(1|run)` draw (SD 0.43 logits), with Bernoulli task outcomes.
   * The floor is **4.9 pp**. Of this, **2.8 pp** is task-level coin flips alone, with the run effect known.
@@ -337,7 +338,8 @@ All values are in pp unless labelled otherwise.
 
 | Held out | Splits | GLMER model refit | Additive (benchmark + model) | Benchmark mean | Same model × benchmark | Grand mean | Full-data, in-sample |
 |---|---|---|---|---|---|---|---|
-| 5 % (9 cells) | 120 | **6.55** [6.21, 6.88] | 9.32 | 10.36 | 9.65 | 14.19 | 1.28 |
+| 1 % (2 cells) | 240 | **6.62** [6.11, 7.13] | 9.84 | 10.83 | 10.49 | 14.82 | 1.26 |
+| 5 % (9) | 120 | **6.55** [6.21, 6.88] | 9.32 | 10.36 | 9.65 | 14.19 | 1.28 |
 | 10 % (17) | 60 | **6.67** [6.25, 7.08] | 9.21 | 10.53 | 9.81 | 13.96 | 1.34 |
 | 20 % (34) | 30 | **6.92** [6.65, 7.18] | 9.08 | 10.37 | 9.79 | 14.11 | 1.21 |
 | 25 % (43) | 30 | **7.23** [6.78, 7.67] | 9.28 | 10.60 | 9.76 | 13.68 | 1.28 |
@@ -353,7 +355,7 @@ The 10 / 25 / 50 % rows contain Section 4's 20 splits each, plus 40 / 10 / 0 new
 ![Cell-holdout error vs holdout fraction](results/figures/holdout_curve_mae.png)
 
 **Interpretation.**
-1. **The GLMER model degrades smoothly up to about 60 % held out**, from 6.6 pp at 5 % to 9.4 pp at 60 %. It beats every baseline up to 60 %, with non-overlapping CIs (at 60 %: 9.4 [8.9, 9.9] vs 10.5 [10.1, 11.0] for the best baseline).
+1. **The GLMER model degrades smoothly up to about 60 % held out**, from 6.6 pp at 1–5 % to 9.4 pp at 60 %. Going from 5 % to 1 % does not help: 6.62 [6.11, 7.13] against 6.55 [6.21, 6.88]. With 2 cells per split the per-split MAE is noisy (SD 4.0 pp, against 1.9 at 5 %), but the mean is flat. The refit beats the additive baseline by 3.2 pp on average at 1 %, and in 75 % of splits. It beats every baseline up to 60 %, with non-overlapping CIs (at 60 %: 9.4 [8.9, 9.9] vs 10.5 [10.1, 11.0] for the best baseline).
 2. **At low fractions it is within about 1.7 pp of the run-to-run noise floor** (6.6 vs 4.9 pp). Removing the floor in quadrature (a rough approximation, as in §4c) leaves about 4.3 pp of systematic error at 5 %, rising to about 6.8 pp at 50 %. More training cells help, but most of the remaining error at 5 % is the run's own unpredictable effect plus task coin flips.
 3. **The GLMER model's advantage disappears at 70–75 % and reverses beyond.**
    * At 75 % it is level with the naive baselines.
@@ -509,7 +511,7 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 
 **Question.** Does the Part 1 model still describe agent performance when the HAL paper data is pooled with every other
 public source of per-task agent results on overlapping benchmarks, models and scaffolds? And how much does the fit change?
-No holdout / interpolation is run on the expanded data. Design: DESIGN.md "Expanded dataset", logged before the expanded fits were seen.
+Design: DESIGN.md "Expanded dataset", logged before the expanded fits were seen. The Part 2 cell holdout was added later on request (§6.4).
 
 **Data.** `expanded_dataset/runs.csv` lists 236 runs from 8 source groups. Per-task data was collected following
 `expanded_dataset/tasks_generation_instructions.md`, with one collector per source in `scripts/expanded/`.
@@ -656,7 +658,7 @@ Release-date slopes, converted to logits per year (Part 1 values in brackets):
 | Fixed-only HAL run MAE 12.4 pp | 14.7 pp on the same 174 runs | The covariate part is now fit to 16 benchmarks and 13 sources. It describes HAL runs less specifically (GAIA 17.7 → 29.4 pp, TAU 12.5 → 19.7 pp, Online Mind2Web 9.0 → 16.8 pp), and more of each HAL scaffold's level sits in its own scaffold effect |
 
 * **Net effect.** Increasing the data mostly *re-attributes* variance. Inferences that rested on 15 models and 8 months (provider, the generalist penalty as a fixed effect, a flat web slope) do not hold up. The task-level structure (task difficulty, run effects, benchmark ordering) is stable.
-* The expanded fit should give better ability estimates for new models and scaffolds, because model and scaffold abilities are now estimated rather than set to zero. This was not tested: as requested, no holdout was run. The out-of-time HAL test set of §4 is now partly training data (35 of its 48 runs are in section A), so it can no longer serve as a test set.
+* The expanded fit should give better ability estimates for new models and scaffolds, because model and scaffold abilities are now estimated rather than set to zero. This is tested only indirectly, by the cell holdout in §6.4. The out-of-time HAL test set of §4 is now partly training data (35 of its 48 runs are in section A), so it can no longer serve as a test set.
 
 **Limitations specific to the expanded fit.**
 * **Heterogeneous grading.** HAL's WebJudge, human labels (Online-Mind2Web paper, ABP), vendor LLM judges (Aside), different SWE-bench harnesses and τ² evaluator versions all count as the same outcome. Only the run and scaffold effects absorb the differences. A source or grader term, or dropping vendor-graded runs, is the obvious sensitivity check.
@@ -665,6 +667,121 @@ Release-date slopes, converted to logits per year (Part 1 values in brackets):
 * **Domain mapping.** The domain mapping of OSWorld (web) and MLE-bench (coding) is a judgment call.
 * **Proxy dates.** Six release dates are proxies.
 * **GAIA (H1) is missing.** It is the only source of other generalist harnesses on GAIA; DESIGN.md records how to add it.
+
+### 3. Ruan et al. PCA on a GLMER-simulated, noiseless matrix (added on request; design in DESIGN.md)
+
+**Question.** Ruan, Maddison and Hashimoto (2024, *Observational Scaling Laws*) find that the top 3 PCs of a model × benchmark
+accuracy matrix explain ~97 % of its variance (PC1 ≈ 80 %). Is the agent-eval matrix as low-dimensional, once per-run noise is removed?
+
+**What Ruan's 97 % refers to.** Their matrix is **77 pretrained base LMs × 8 standard, non-agentic benchmarks** (MMLU, ARC-C,
+HellaSwag, Winogrande, GSM8K, HumanEval, TruthfulQA, XWinograd). For ≈ 27 instruction-tuned models the share is 98.6 %.
+AgentBench and AgentBoard enter only as regression targets for those PCs, never as PCA columns. So the numbers below answer a
+parallel question about agent benchmarks; they do not replicate a number Ruan reported for them.
+
+**Method.** `R/17_ruan_pca_simulated.R`; outputs in `results/ruan_pca/`.
+* **Simulated cell.** The long-form model × task logits come from `predict(m, newdata, re.form = ~ (1|task) + (1|model) + (1|model:benchmark), allow.new.levels = TRUE)`.
+  * The simulated data has no runs, so there is no run effect. Scaffold terms are at 0 (a median scaffold), effort = default, generalist = FALSE.
+  * Unobserved model × benchmark levels get 0.
+  * Cell = mean over the benchmark's tasks of plogis(logit). Probabilities are averaged, not logits, so cells are accuracies as in Ruan.
+* **PCA as Ruan.** Accuracy, mean-centred, unscaled. Where cells are missing, PC-1 imputation (`pca_impute`, reused from method 07).
+* **Simulated datasets.** `sim_cells.csv` (model × benchmark: plug-in value, posterior median and 95 % interval, observed accuracy where one exists) and `sim_task_probs.csv.gz` (model × task probabilities).
+
+**Results** (PC shares in %; posterior and noisy variants give the median and [95 % range] over 500 draws; standardised-column PCA in brackets)
+
+| Matrix | Expanded `c023`, 52 × 16: PC1 | PC1–3 | HAL paper `c028`, 15 × 8: PC1 | PC1–3 |
+|---|---|---|---|---|
+| Ruan et al., base LMs × 8 LM benchmarks | ≈ 80 | ≈ 97 | ≈ 80 | ≈ 97 |
+| Plug-in (β̂, conditional modes; unobserved interactions = 0) | 95.7 | 99.6 (99.5) | 85.1 | 97.3 (96.4) |
+| **Posterior draws (noiseless; primary)** | **90.3** | **96.4** [94.6–97.4] (94.9) | **73.0** | **91.8** [85.5–95.3] (89.3) |
+| One simulated run per cell (noisy) | 81.5 | 89.3 [85.2–92.2] (85.3) | 57.8 | 85.2 [78.0–91.2] (80.8) |
+| Columns permuted (null) | 17.7 | 45.6 [42.7–48.9] | 33.3 | 74.9 [68.0–81.6] |
+| Plug-in on observed cells only, rest Ruan-imputed | 93.6 | 98.5 | 90.9 | 98.4 |
+| Empirical accuracies, observed cells only, rest Ruan-imputed | 92.3 | 96.6 | 69.4 | 94.2 |
+| Posterior draws, models seen on ≥ 3 benchmarks (23 / 10 models) | 89.7 | 95.6 [93.2–97.1] | 76.5 | 93.8 [89.3–97.0] |
+| Posterior draws, scaffold effects integrated instead of 0 | 90.7 | 96.5 | 73.0 | 91.8 |
+
+![Variance explained by the top PCs](results/ruan_pca/figures/top_pcs.png)
+
+* **Headline.** On the expanded fit, the noiseless simulated matrix has PC1–3 = **96.4 %** (PC1 90 %). That is in line with Ruan's 97 %, with a larger PC1.
+  * One simulated run per cell lowers this to 89 %. Per-run noise therefore accounts for about 7 pp of unexplained variance at 3 PCs, and about 9 pp at PC1.
+  * On the 15 × 8 HAL paper fit, the noiseless share is 92 % [86–95].
+* **The PCs are the GLMER's own structure.**
+  * PC1 loads with the same sign on every benchmark, with weights proportional to each column's spread. SciCode, near the floor (mean 3 %), gets almost no weight.
+  * PC2 contrasts the τ / customer-service benchmarks (loadings −0.26 to −0.48) with the coding benchmarks (+0.14 to +0.25), with science and web between.
+    Its loadings follow the release × domain slope deviations closely (r = 0.95 across the 16 benchmarks).
+  * The slopes set the direction of PC2, not its existence. In a counterfactual plug-in matrix with all four domain slopes set equal (scratch check, not in `R/17`):
+    * PC2 keeps a similar share (2.9 % vs 2.6 %), but becomes a floor/ceiling contrast (its loadings correlate −0.85 with column mean accuracy);
+    * PC3 shrinks from 1.3 % to 0.2 %.
+    So the domain slopes add about 1 pp of second-order structure, and the plogis nonlinearity alone produces a second component.
+  * In logit space the model is row effect + column effect + release × domain + i.i.d. model × benchmark interaction. The remaining dimensions come from the plogis nonlinearity and from that interaction.
+* **Why the plug-in matrix is not the answer.**
+  * The plug-in matrix is a conditional mean. It sets the interaction to exactly 0 in the 78 % of cells never observed, and shrinks the observed ones, so it is lower-rank than any matrix the model says is plausible (99.6 %).
+  * The posterior draws restore the estimated interaction variance (SD 0.32 logits). They are the matrix to compare with Ruan's observed one.
+* **Reading the comparisons.**
+  * **Null baseline.** With only 15 rows and 8 columns, even independent columns give 75 % at 3 PCs. The Part 1 number therefore says little; the 52 × 16 null is 46 %.
+  * **Empirical comparison.** The empirical matrix imputed by Ruan's PC-1 method (96.6 % / 94.2 %) is not a fair noisy comparison. With 78 % (33 %) of cells missing, the rank-1 imputation itself creates the low-rank structure. Ruan imputed < 1 %.
+  * **Robustness.** Restricting to well-observed models, standardising columns, or integrating the scaffold effects moves the 3-PC share by at most 1.5 pp on the expanded fit.
+
+**Caveats.**
+* **Circular by construction.** The simulated matrix can only be as low-rank as the GLMER allows. No candidate had a free low-rank model × benchmark term, so a factor that the data supports but the model class lacks would show up only as the i.i.d. interaction.
+  * The result is therefore "the selected GLMER implies ≈ 96 % at 3 PCs", not an independent estimate.
+  * An independent estimate would need a factor-analytic (reduced-rank) model × benchmark term, e.g. in glmmTMB `rr()`, fitted and compared by AIC.
+* **Mostly model-filled.** 78 % of the expanded matrix is filled from covariates and the model's main effects (release date carries most of it).
+* **Different row population.** Ruan's rows span orders of magnitude in pretraining compute. Here the rows span 25 months of frontier and near-frontier releases, and a common time trend is what drives PC1.
+* **Missing uncertainty.** Variance-component (θ) uncertainty is not propagated into the draws.
+
+### 4. Part 2 cell holdout on the expanded data (added on request; design in DESIGN.md)
+
+`R/18_expanded_holdout.R`; outputs in `results/expanded/part2/`. The procedure is Part 2's (§4) with the expanded selected model `c023`:
+* cells = model × scaffold × benchmark × effort, **345 cells** (357 runs);
+* 10 / 25 / 50 % of cells held out, 20 repetitions each, seeds 1–60. The formula is refit unchanged on the rest, and held-out levels contribute 0;
+* the same baselines as Part 2, plus Part 2c's same-model × same-benchmark mean (the additive model is the fallback) and the grand mean;
+* metrics are computed on attempts, and run accuracy is Σk / Σn.
+* Two pre-registered differences from Part 2. A split is redrawn when it would remove every training cell of a fixed-effect level, which happened 0 / 1 / 5 times over the 20 splits. Failed fits fall back to other optimizers, which was never needed.
+* All 60 refits converged with the default optimizer. 0 / 1 / 11 of the refits at 10 / 25 / 50 % are singular, while the full-data `c023` is not.
+
+**Averages over the 20 repetitions (± SD across repetitions; Part 2 `c028` values for comparison)**
+
+| Held out | Refit run MAE (pp) | Full-model | Benchmark mean | Additive | Model × benchmark mean | Refit Brier | Refit 0/1 error | Refit AUC | Part 2 refit MAE / AUC |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 % (34 cells, 35 runs) | **6.89** ± 1.21 | 1.17 | 11.36 | 9.21 | 10.03 | 0.128 | 18.3 % | 0.900 | 7.10 / 0.857 |
+| 25 % (86 cells, 89 runs) | **7.31** ± 0.92 | 1.16 | 11.29 | 9.42 | 10.16 | 0.131 | 18.8 % | 0.896 | 7.07 / 0.857 |
+| 50 % (172 cells, 178 runs) | **8.53** ± 0.76 | 1.11 | 11.78 | 10.22 | 10.79 | 0.141 | 20.1 % | 0.881 | 8.36 / 0.838 |
+
+The grand-mean baseline is 21.9 / 22.7 / 22.7 pp.
+
+* **The refit beats every baseline.** On the same splits it is better than the additive model by 2.3 / 2.1 / 1.7 pp. It wins in 19 / 20 / 20 splits; the one loss is by 0.17 pp. It beats the model × benchmark mean by 2.3–3.1 pp and the benchmark mean by 3.2–4.5 pp, in every split.
+* **The run-level error is about the same as Part 2's**, although the data are far more heterogeneous: 16 benchmarks and 13 sources. The task-level metrics are better: AUC 0.88–0.90 against 0.84–0.86, and Brier 0.128–0.141 against 0.140–0.150. Part of this is that the new benchmarks spread task difficulty more widely.
+* **By origin** (refit run MAE over the held-out runs of all splits, pp):
+
+  | Held out | HAL paper runs | Other sources |
+  |---|---|---|
+  | 10 % | 6.54 | 7.19 |
+  | 25 % | 7.14 | 7.48 |
+  | 50 % | 8.06 | 8.99 |
+
+  These values pool the runs of all splits. The head-to-head with Part 2 is the next point, which uses Part 2's per-split statistic.
+* **Head-to-head with Part 2 on the HAL runs only** (post-hoc, added on request; `R/19_expanded_holdout_hal_subset.R`, `holdout_hal_subset*.csv`; no refitting).
+  * *Evaluation set.* The expanded refits are scored only on held-out runs from the original HAL dataset (`origin == "HAL"`). These are exactly Part 2's 174 runs in 172 cells, with the same tasks and outcomes. No other-source run falls in a HAL cell, or shares a HAL benchmark × model × scaffold.
+  * *Statistic.* For split *s*, MAE_s = (1/|R_s|) Σ_{r ∈ R_s} 100 · |p̂_r − y_r|. Here R_s is the set of HAL runs whose cell is held out in *s*. y_r is the run's accuracy (share of its tasks solved). p̂_r is the mean, over the run's tasks, of the refit's predicted success probability. All HAL tasks have n = 1, so this is identical to Part 2's run MAE.
+  * *Summary.* The table gives the mean of MAE_s over the 20 splits, with a t 95 % CI across splits. The difference is a Welch two-sample interval, because the two analyses use independent splits.
+  * *What is held out.* In the expanded analysis the fraction applies to all 345 cells, so a split holds out 17.4 / 44.5 / 87.0 HAL cells on average (ranges 12–21, 39–53, 79–93). Part 2 holds out exactly 17 / 43 / 86. The refits train on the remaining HAL cells plus the remaining other-source cells, with `c023` against `c028`.
+
+  | Held out | Part 2 (HAL-only, `c028`) | Expanded `c023`, HAL runs only | Difference [95 % CI] | Additive baseline, Part 2 / expanded | Refit's gain over additive, Part 2 / expanded (wins of 20) |
+  |---|---|---|---|---|---|
+  | 10 % | 7.10 [6.17, 8.02] | **6.50** [5.87, 7.14] | −0.59 [−1.68, 0.49] | 9.62 / 9.88 | 2.52 (19) / 3.38 (20) |
+  | 25 % | 7.07 [6.58, 7.56] | **7.12** [6.65, 7.59] | +0.05 [−0.61, 0.71] | 8.93 / 9.70 | 1.86 (18) / 2.58 (20) |
+  | 50 % | 8.36 [7.86, 8.87] | **8.06** [7.59, 8.53] | −0.30 [−0.97, 0.36] | 9.66 / 10.36 | 1.30 (17) / 2.31 (20) |
+
+  * On the HAL runs, the refit's interpolation error with the expanded training data is the same as Part 2's: every CI contains 0 (p = 0.27 / 0.88 / 0.36).
+  * The baselines become worse when they are fitted on the expanded training data. The benchmark mean is up 0.8–1.0 pp and the additive model up 0.3–0.8 pp (significant at 25 % and 50 %), because other-source runs on the HAL benchmarks shift the benchmark and model means.
+  * So the refit's gain over the additive baseline is larger on the expanded data.
+* **By benchmark** (refit run MAE, pooled over fractions; `holdout_by_benchmark.csv`):
+  * The worst benchmark is **OSWorld-Verified, at 22.0 pp**, no better than the additive baseline (21.9). All 5 of its scaffolds are OSWorld-only, with 9 runs between them. A held-out OSWorld cell therefore usually has an unseen or barely seen scaffold, and the scaffold effect (SD 0.82) is unknown.
+  * Next are GAIA (11.4), USACO (11.3) and SWE-bench Verified Mini (9.4). On SWE Mini the refit roughly halves the baselines' error, which is 17–20 pp.
+  * On MLE-bench (9.0 against 7.6), Terminal-Bench 2.0 (8.3 against 7.1) and τ² retail / telecom, the simple model × benchmark mean is slightly better than the refit. These are benchmarks with few scaffolds per model.
+  * The errors are lowest on SciCode (2.4), τ² telecom (4.4) and ScienceAgentBench (5.1).
+* **The gap to the in-sample fit** (~1.1 pp) is 6–7 pp, as in Part 2. It is the cost of not running a combination, including the run's own effect (SD 0.40).
 
 ## 7. Limitations
 * **Selection on all the data.** The formula was chosen on the full paper data, so the Part 2 holdout reuses a design selected with the held-out cells present. The user specified this. The effect is small because only 64 candidates were compared.
@@ -698,6 +815,7 @@ python -I scripts/extract_call_timing.py --merge data/raw/call_timing_all data/p
 ./run_R.sh R/04_holdout.R 60 main          # Part 2 (also: judge_both, judge_any, manual) -> fits/holdout/*
 ./run_R.sh R/10_task_holdout.R 60 main     # Part 2b task-level holdout -> fits/holdout_task/*
 ./run_R.sh R/12_holdout_curve.R 64; ./run_R.sh R/12_holdout_curve.R 60 "0.6:20,0.8:20,0.9:20"   # Part 2c (+ pre-registered SE top-up) -> fits/holdout_curve/*
+./run_R.sh R/12_holdout_curve.R 64 "0.01:240"   # Part 2c 1 % fraction (added 2026-12-12; appends to results/part2_curve)
 ./run_R.sh R/05_post_paper.R               # out-of-time test
 ./run_R.sh R/06_runtime.R 64               # E2
 ./run_R.sh R/07_ap_features.R              # E1
@@ -710,6 +828,9 @@ for s in B_tbench C_swebench D_epoch E_tau2 F_osworld G_mlebench H_misc; do pyth
 python -I scripts/expanded/build_expanded.py
 ./run_R.sh R/13_expanded_fit.R 64; ./run_R.sh R/14_expanded_report.R 24; ./run_R.sh R/15_expanded_compare.R
 python scripts/make_benchmark_difficulty_figure.py --expanded
+./run_R.sh R/17_ruan_pca_simulated.R 500; python scripts/make_ruan_pca_figure.py   # section 6.3
+./run_R.sh R/18_expanded_holdout.R 60   # section 6.4 (~40 min on 60 cores)
+./run_R.sh R/19_expanded_holdout_hal_subset.R   # section 6.4 head-to-head on HAL runs (seconds; reads saved predictions)
 python scripts/make_figures.py; python scripts/make_task_holdout_figures.py; python -I scripts/make_holdout_curve_figure.py
 ```
 * **Fitted models.** All are saved as `.Rds` under `fits/`: 64 candidates, 240 cell-holdout refits (main + 3 judge variants), 60 task-holdout refits, 420 holdout-curve refits, the runtime and extension fits. `run_pf2.sh` reruns everything after Part 1 selection. The folder is gitignored because of its size, and the scripts regenerate it.

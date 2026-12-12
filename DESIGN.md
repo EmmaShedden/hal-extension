@@ -376,11 +376,21 @@ the cell definition, the prediction rule and the metrics are Part 2's, unchanged
   * The 60 Part 2 splits reproduce Section 4 exactly (max difference 5e-14 pp).
   * The noise floor is 4.90 pp (run effect + binomial) and 2.80 pp binomial only, with σ̂_run = 0.427. The two replicate pairs differ by 4.4 and 1.5 pp.
   * The GLMM refit beats every baseline up to 60 %, is level at 75 %, and is worse than the benchmark mean at 80 / 90 %. The results are in REPORT.md §4d.
+* **Added fraction (2026-12-12, requested after the Part 2c results were seen): 1 %.** Specified before any 1 % fit is run.
+  1 % of 172 cells is round(1.72) = **2 cells** per split. Everything else is Part 2c's: the formula `c028`, the coverage rule, the fit fallback chain, the predictors, the metrics and the noise floor (unchanged, not recomputed).
+  * **Repetitions: 240.** The 5 % SD (1.86 pp, 9 cells), scaled by √(9/2), predicts an SD of ≈ 4 pp at 2 cells. That needs ≈ 250 splits for the
+    0.25 pp SE target, so 240 is used, double the 5 % count. The top-up rule applies as written: if the SE exceeds 0.35 pp, the repetitions are doubled once.
+  * **Seeds** 3361–3600, which continue after the largest Part 2c seed. The splits are appended to `results/part2_curve/` through the script's append mode:
+    `./run_R.sh R/12_holdout_curve.R 64 "0.01:240"`. The existing 420 splits are not refit.
+  * **Figure.** The 1 % point is added, and the horizontal x-offsets between predictors are removed: points are plotted at their true holdout %.
+  * *Outcome (recorded after the run).* 240/240 refits converged with default `CTRL`, all singular as before. There were no redraws and no failed splits.
+    The 2,520 existing rows are unchanged. The refit MAE at 1 % is 6.62 pp [6.11, 7.13], with SD 4.02 and SE 0.26, so no top-up. That compares with 6.55 at 5 %.
+    The baselines are: additive 9.84, benchmark mean 10.83, model × benchmark mean 10.49 and grand mean 14.82. Results are in REPORT §4d.
 
 ## Expanded dataset (added on request, 2026-12-07; written while the candidate fits ran, before any expanded result was seen)
 The user added `expanded_dataset/runs.csv` (236 runs from 8 source groups A–H) and `tasks_generation_instructions.md`,
 and asked for the Part 1 analysis on the original HAL data plus these runs, then a comparison with the original fit.
-No holdout / interpolation (Part 2) is run on the expanded data.
+No holdout / interpolation (Part 2) is run on the expanded data. (Superseded 2026-12-11: see "Part 2 cell holdout on the expanded dataset" below.)
 
 * **Collection.** One collector per source in `scripts/expanded/collect_*.py` (A: `extract_hal_section_a.py`), each writing
   `data/expanded/parts/<section>.csv.gz` in the instructions' schema; `scripts/expanded/build_expanded.py` merges them with the
@@ -425,3 +435,136 @@ No holdout / interpolation (Part 2) is run on the expanded data.
   mini-SWE-agent) on coding / science-coding benchmarks plus 3 computer-use reference agents on Online-Mind2Web.
 * *Selection outcome (recorded after the fits).* 64/64 valid and converged (52 min on 64 cores); 48 singular. Selected `c023`
   (Part 1's `c028` minus `(1|scaffold:benchmark)`), non-singular; `c028` is +1.5 AIC, `c032` +3.5, best log-release candidate +21.
+
+## Added analysis (2026-12-11, requested): Ruan et al. PCA on a GLMER-simulated, noiseless agent-eval matrix (REPORT §6.3)
+**Request.** Use the fitted GLMER to simulate a noiseless agent-eval dataset. Then apply the PCA of Ruan, Maddison and Hashimoto
+(2024, "Observational Scaling Laws", arXiv 2405.10938) and report the variance explained by the top PCs, comparable to their
+"top 3 PCs explain ~97 %". Written before any result of this analysis was computed.
+
+**What Ruan et al. measured (checked against the paper, not the request's paraphrase).**
+* Their PCA matrix is **pretrained base LMs (77 models, 21 families) × 8 standard, non-agentic benchmarks**: MMLU, ARC-C,
+  HellaSwag, Winogrande, GSM8K, HumanEval, TruthfulQA, XWinograd. The PC1-3 share is ~97 % and PC1 alone ≈ 80 % (§3.2).
+  For instruction-tuned models (§C.1, ≈ 27 models) the PC1-3 share is 98.6 %.
+* Agentic benchmarks (AgentBench, AgentBoard) are **only prediction targets** regressed on those PCs. They are never part of a PCA
+  matrix. So the comparison made here is "is the model × agent-benchmark matrix as low-dimensional as Ruan's model × LM-benchmark
+  matrix?", not a replication of a number Ruan reported for agent benchmarks.
+* Preprocessing (§B.3): accuracy in [0, 1]; mean-centred **without scaling**; < 1 % missing cells imputed by PCA imputation
+  (mean fill, then iterate a PC-1 reconstruction). `related_methods/07_observational_scaling/fit.R: pca_impute` already
+  implements this from the authors' code, and it is reused verbatim.
+
+**Simulated (noiseless) matrix.** Rows = models, columns = benchmarks, as in Ruan (one row per LM, one column per benchmark).
+The cell value is the model-implied expected headline accuracy of a fresh run:
+
+  p_mb = mean over tasks t of benchmark b of ∫ plogis(x_mb'β + u_m + u_mb + u_t + σ_run z) φ(z) dz
+
+* x_mb: the model's provider, reasoning flag and release date, benchmark b (and its domain × release slope); effort = `default`
+  (the modal level; effort is n.s. in both fits); generalist = FALSE.
+* **Scaffold terms at zero** (u_scaffold = u_model:scaffold = u_scaffold:benchmark = 0): a "median scaffold", the analogue of
+  Ruan's fixed evaluation harness. u_model:scaffold is constant across benchmarks, so in logit space it would only shift rows.
+* The run effect is integrated out (20-node Gauss-Hermite). The run effect is the per-run noise the GLMER separates out, so
+  integrating it gives the expected accuracy over repeated runs. Setting it to 0 would give the median run instead.
+* The tasks are each benchmark's observed task set, with equal weight (= headline accuracy).
+* **Fits.** Expanded `c023` (52 models × 16 benchmarks; primary, more models, closest in spirit to Ruan's 77) and Part 1 `c028`
+  (15 × 8; the same column count as Ruan).
+
+**Variants (fixed in advance).**
+1. **Plug-in**: the β̂ and conditional modes. Unobserved model × benchmark cells get u_mb = 0.
+2. **Posterior draws (primary)**: 500 draws. β ~ MVN(β̂, vcov). u_m, u_mb and u_t ~ N(conditional mode, conditional variance),
+   independently (arm::sim-style; ignores θ uncertainty and the β/u covariance). **Unobserved u_mb ~ N(0, σ̂²_mb)**. The plug-in
+   matrix is a conditional mean: it sets every unobserved interaction to exactly 0, and shrinks the observed ones, so its PCA
+   overstates low-rankness. E[share(matrix)] ≠ share(E[matrix]). The median and the 2.5-97.5 % range over draws are reported.
+3. **Noisy counterpart**: from each posterior draw, one simulated run per cell (run effect ~ N(0, σ̂²_run), one Bernoulli
+   attempt per task of the benchmark's task set). This shows how much per-run noise changes the PC shares the request is about.
+4. **Masked + Ruan imputation**: the plug-in matrix with the unobserved cells removed and re-imputed by `pca_impute`. Compared
+   with (1), it isolates the effect of the fill method. **Empirical**: the observed model × benchmark accuracy (attempts pooled
+   over the model's runs, scaffolds and efforts) with `pca_impute`. Compared with the masked plug-in, it isolates noise plus the
+   scaffold / effort mix. Missing shares: 78 % (expanded) and the Part 1 share. Ruan had < 1 %, so the empirical number is reported only as context.
+5. **Permutation null**: each column of the plug-in matrix permuted independently across rows (1,000 permutations). This gives the
+   PC shares of a matrix with the same column variances and no shared structure. With 8 (16) columns, PC1-3 explain
+   ≥ 3/8 (3/16) even for unrelated columns.
+* **Sensitivities**: (a) standardised columns (correlation-matrix PCA). Unscaled PCA gives near-floor columns, e.g. SciCode,
+  almost no weight. (b) Scaffold terms integrated over their fitted distribution instead of set to 0 (population-average scaffold).
+  (c) Rows restricted to models observed on ≥ 3 benchmarks. This removes rows that are almost pure covariate extrapolation (e.g.
+  GUI-specialised models seen only on web benchmarks).
+
+**Interpretation constraint (stated before the results).** The GLMER's logit-scale model × benchmark structure is
+row effect + column effect + release × domain (one extra dimension, 4 slope values) + i.i.d. u_mb. No candidate in the class
+had a free low-rank model × benchmark term. A high PC1-3 share in the simulated matrix is therefore largely **implied by the
+model class**, and is evidence about agent evals only insofar as the GLMER fits. The informative comparisons are the posterior
+draws vs the plug-in (how much the estimated interaction variance matters), and the noisy vs noiseless matrices. The task-level
+nonlinearity (plogis, averaged over tasks of very different difficulty) adds apparent dimensions beyond the logit-scale rank;
+the logit-scale rank is not a feature of Ruan's raw-accuracy PCA.
+* Code: `R/17_ruan_pca_simulated.R`; outputs `results/ruan_pca/{expanded,part1}/`; figure `scripts/make_ruan_pca_figure.py`.
+* *Outcome (recorded after the run; no design change).* Ran as specified, with 500 draws (1.7 min). Expanded, Ruan preprocessing: PC1–3 = 99.6 % plug-in,
+  96.4 % [94.6–97.4] posterior draws, 89.3 % noisy, 45.6 % null. Part 1: 97.3 / 91.8 / 85.2 / 74.8 %. PC2 loadings follow the
+  release × domain slopes (r = 0.95), but a PC2 of similar share appears with equal slopes (nonlinearity); see REPORT §6.3.
+* *Change after the first run (2026-12-11, user request).* The plug-in cell is now built from `predict()` on the long-form model × task grid with
+  `re.form = ~ (1|task) + (1|model) + (1|model:benchmark)`, i.e. the run effect at 0 (the simulated data has no runs), instead of integrating
+  the run effect by Gauss-Hermite (the expected accuracy over runs). Posterior draws take their fixed part from `predict(re.form = NA, newparams)`
+  and add the drawn effects. The script checks that this construction reproduces `predict()` at the plug-in values (< 1e-8). The scaffold-integrated
+  sensitivity now integrates only the scaffold terms. Every PC share moved by ≤ 0.2 pp; REPORT §6.3 has the new values.
+
+## Added analysis (2026-12-11, requested): Part 2 cell holdout on the expanded dataset (REPORT §6.4)
+The user asked for the Part 2 holdout analysis on the expanded data. This reverses the line "No holdout / interpolation (Part 2) is run
+on the expanded data" in the expanded-dataset section above. It is specified here before any refit is run. `R/18_expanded_holdout.R`.
+* **Model.** The expanded selected formula `c023` is refit unchanged, with binomial counts `cbind(k, n − k)` and the expanded
+  release-date scaling (`results/expanded/scaling.Rds`). The fits use the 357 runs of the expanded fit set.
+* **Cells, fractions and seeds as in Part 2.** Cell = model × scaffold × benchmark × effort, and replicate runs of a cell are dropped together.
+  10 / 25 / 50 % of the cells, 20 repetitions each, seeds 1–60. The prediction rule is Part 2's: `allow.new.levels = TRUE`, so unseen levels contribute 0.
+* **Fixed-effect level coverage (the Part 2c rule).** The expanded data has thinly covered levels (benchmarks with 3–5 runs, the
+  "Other" provider and others), and a held-out set can remove every cell of a fixed-effect level. If it does, the draw is repeated with the same RNG stream until
+  `benchmark`, `provider`, `effort`, `reasoning_model`, `generalist` and `domain` all keep at least one training cell. The number of redraws
+  is recorded. Part 2 did not need this rule, so the expanded splits are not random over all cell subsets: cells that are the only one of their level are never held out.
+* **Fit fallback (the Part 2c chain).** If a fit errors, it is retried with default `CTRL`, then `bobyqa`, then `nAGQ = 0`. The method used is recorded.
+* **Predictors on the same held-out cells.** The refit; the full-data `c023` (in sample, a floor); and the Part 2 baselines, which are the training
+  benchmark-mean accuracy and the additive logit (benchmark + model) on training cell accuracies. Part 2c's extra baselines are also included:
+  the grand mean, and the same model × same benchmark mean with the additive model as fallback. Cell accuracy = Σk / Σn.
+* **Metrics.** The headline is run-accuracy MAE (pp; run accuracy = Σk / Σn over the run's tasks, predicted = attempt-weighted mean p). Brier,
+  log-loss, 0/1 error at 0.5 and AUC are computed on attempts (each run × task row expanded into its n Bernoulli outcomes, as in §6.1).
+  Each is averaged over the 20 repetitions per fraction. Run MAE is also reported **by origin** (HAL paper runs vs the other sources) and by benchmark,
+  pooled over the held-out runs of every split.
+* **Comparison with Part 2.** Part 2's numbers (`c028`, 172 HAL cells) are shown next to these. The two are not the same test,
+  because the cell pool, the fraction denominators and the training data differ. The HAL-origin breakdown is the closest like-for-like comparison.
+* *Outcome (recorded after the run).* 60/60 refits converged with default `CTRL`, so no fallback was used. Coverage redraws: 0 / 1 / 5 over the
+  20 splits at 10 / 25 / 50 %. 0 / 1 / 11 refits are singular. Refit run MAE is 6.89 / 7.31 / 8.53 pp, against additive 9.21 / 9.42 / 10.22 and
+  model × benchmark mean 10.03 / 10.16 / 10.79. On HAL-origin held-out runs it is 6.54 / 7.14 / 8.06, against Part 2's 7.10 / 7.07 / 8.36. Results are in REPORT §6.4.
+* *Post-hoc addition (2026-12-12, user request): head-to-head on the HAL runs.* The pooled by-origin numbers are not Part 2's statistic. The
+  user asked for the expanded refits to be scored only on the HAL settings, for a direct comparison. `R/19_expanded_holdout_hal_subset.R` reads the saved per-run
+  predictions (no refits). Per split it averages 100·|p̂ − y| over the held-out runs with `origin == "HAL"` (exactly Part 2's 174 runs and 172 cells).
+  It then averages over the 20 splits per fraction, with a t CI, and compares with Part 2's per-split run MAE by Welch t interval. This
+  was specified after the R/18 results were seen. Outcome: 6.50 / 7.12 / 8.06 against 7.10 / 7.07 / 8.36, with differences −0.59 / +0.05 / −0.30 pp
+  (every CI contains 0). REPORT §6.4.
+
+## Added analysis (2026-12-12, requested): Part 2c holdout-fraction curve on the expanded dataset (REPORT §6.5)
+The user asked for the Part 2c holdout curve on the expanded data. All Part 2c, Part 2 (expanded, §6.4) and HAL-subset (R/19)
+results were seen before this was written. It is specified here before any of its fits are run. `R/20_expanded_holdout_curve.R`;
+outputs in `results/expanded/part2_curve/`, fits in `fits/expanded/holdout_curve/`.
+* **Model, cells, prediction rule, baselines, metrics: as in the expanded Part 2 (§6.4).** Formula `c023`, binomial counts, 345 cells /
+  357 runs, `allow.new.levels = TRUE`, the six predictors, attempt-level task metrics, run accuracy Σk / Σn.
+  Also the coverage rule over `benchmark`, `provider`, `effort`, `reasoning_model`, `generalist`, `domain`, and the fit fallback chain (default `CTRL` → bobyqa → `nAGQ = 0`).
+* **Grid: Part 2c's base grid including the 1 % fraction.** The rep counts are kept identical to the HAL curve so the two read the same way:
+  | Fraction | 1 % | 5 % | 10 % | 20 % | 25 % | 40 % | 50 % | 60 % | 75 % | 80 % | 90 % |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | Held-out cells (of 345) | 3 | 17 | 34 | 69 | 86 | 138 | 172 | 207 | 259 | 276 | 310 |
+  | Repetitions | 240 | 120 | 60 | 30 | 30 | 20 | 20 | 20 | 20 | 20 | 20 |
+  * **Seeds.** Each (fraction, rep) takes the seed the HAL Part 2c curve used for its base split. So the 60 splits at 10 / 25 / 50 % reps 1–20
+    use seeds 1–60, i.e. R/18's splits. For those 60 the saved R/18 fits (`fits/expanded/holdout/`) are reused, not refit.
+    The script re-derives each split from its seed and checks that it reproduces R/18's metrics exactly.
+  * **Top-up rule: Part 2c's.** If a fraction's refit SE exceeds 0.35 pp after the run, its repetitions are doubled once. The extra seeds start at 3601.
+* **Coverage conditioning is much stronger than on HAL data.** Simulated before writing this: the probability that a random draw keeps every level is 1.00 up to 5 %,
+  0.98 at 20–25 %, 0.91 / 0.78 / 0.62 at 40 / 50 / 60 %, 0.19 at 75 %, 0.08 at 80 % and **0.0015 at 90 %** (≈ 700 redraws per split).
+  At 75–90 % the splits are therefore far from random over cell subsets: the 35–86 training cells must still span all 16 benchmarks and 8 providers.
+  The report says so and does not compare these fractions with the HAL curve as like-for-like.
+* **Noise floor (model-based, as Part 2c, with binomial counts).** For each run: η = the full `c023` linear predictor without the run term; u ~ N(0, σ̂_run²);
+  k_t ~ Binomial(n_t, plogis(η_t + u)). The floor is E|Σk / Σn − E[Σk / Σn]|, from 4,000 draws per run, averaged over runs.
+  The binomial-only floor uses u fixed at the BLUP. Both are reported overall and over HAL-origin runs. Empirical replicate pairs: |acc₁ − acc₂| for cells with ≥ 2 runs.
+* **HAL-run head-to-head (the R/19 statistic per fraction).** For split *s*: MAE_s = the mean of 100·|p̂_r − y_r| over the HAL-origin runs held out in *s*.
+  Splits with no HAL run held out are excluded, and their number is reported; this matters at 1 %, where P(no HAL cell among 3) ≈ 0.13.
+  The table gives the mean over splits with a t CI, against the HAL Part 2c curve with Welch intervals. The fraction denominators differ (345 against 172 cells),
+  so at a given fraction about the same share of HAL cells is held out, but the expanded refit also trains on the other sources.
+* **Figure.** The same layout as `holdout_curve_mae.png`, with no horizontal offsets: `results/expanded/figures/holdout_curve_mae.png`, plus a table
+  `results/expanded/tables/holdout_curve.md`. A second panel or figure shows the HAL-run refit MAE (expanded) against the HAL Part 2c refit curve.
+* **Pipeline test (2026-12-12, before the full run).** The script was run on 3 splits: 10 % rep 1, which reuses R/18's fit, and 90 % reps 1–2, with outputs to a scratch folder that was then discarded.
+  It found one post-processing bug: the Welch interval needs ≥ 2 splits, which only the test hit. It was fixed with a guard. The reused split reproduced R/18 exactly (4e-14 pp).
+  The test's results were seen: 90 % refit 20.4 pp, against the benchmark mean 13.6 pp; noise floor 4.44 pp overall and 4.73 on HAL runs; σ̂_run = 0.399; 19 replicate pairs in 8 cells.
+  Nothing in the design was changed. The full run refits those seeds.

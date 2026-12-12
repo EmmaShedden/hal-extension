@@ -1,8 +1,8 @@
 # Part 2c: cell-holdout error as a function of the holdout fraction, plus a run-to-run noise floor.
 # DESIGN.md "Added analysis (2026-10-14): holdout-fraction curve (Part 2c)".
 # Usage: ./run_R.sh R/12_holdout_curve.R [n_cores] [topup]
-#   topup: optional "frac:extra_reps,..." (e.g. "0.9:20") applying the pre-registered SE top-up rule; extra splits get
-#   the next seeds after the main grid and are appended to the existing results.
+#   topup: optional "frac:extra_reps,..." (e.g. "0.9:20") applying the pre-registered SE top-up rule, or adding a new fraction
+#   (e.g. "0.01:240"); extra splits get the next seeds after the largest used and are appended to the existing results.
 source("R/common.R"); source("R/metrics.R"); source("R/candidates.R")
 suppressPackageStartupMessages(library(parallel))
 args <- commandArgs(TRUE)
@@ -29,7 +29,7 @@ grid$seed[is.na(grid$seed)] <- 3000 + seq_len(sum(is.na(grid$seed)))
 if (nzchar(topup)) {  # extra splits: reps continue after the existing ones, seeds after the largest used
   prev <- fread(file.path(outdir, "holdout_metrics.csv"))
   tu <- do.call(rbind, lapply(strsplit(strsplit(topup, ",")[[1]], ":"), function(x) {
-    fr <- as.numeric(x[1]); r0 <- max(prev[frac == fr]$rep)
+    fr <- as.numeric(x[1]); r0 <- max(c(0L, prev[frac == fr]$rep))  # 0 for a newly added fraction
     data.frame(frac = fr, rep = r0 + seq_len(as.integer(x[2])))
   }))
   tu$seed <- max(prev$seed) + seq_len(nrow(tu)); grid <- tu
@@ -99,7 +99,7 @@ R <- mclapply(seq_len(nrow(grid)), function(i) tryCatch(one(i), error = function
               mc.cores = min(ncores, nrow(grid)), mc.preschedule = FALSE)
 bad <- vapply(R, inherits, TRUE, "try-error")
 if (any(bad)) { cat("FAILED splits:", sum(bad), "\n"); print(cbind(grid[bad, ], msg = unlist(R[bad]))) }
-fwrite(grid[bad, ], file.path(outdir, if (nzchar(topup)) "failed_splits_topup.csv" else "failed_splits.csv"))
+fwrite(grid[bad, ], file.path(outdir, if (nzchar(topup)) sprintf("failed_splits_topup_%s.csv", gsub("[^0-9.]+", "-", topup)) else "failed_splits.csv"))
 R <- R[!bad]
 cat("holdout wall time (min):", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "\n")
 res <- rbindlist(lapply(R, `[[`, "res")); pr <- rbindlist(lapply(R, `[[`, "per_run"))
