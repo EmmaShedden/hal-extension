@@ -15,8 +15,10 @@ import matplotlib.pyplot as plt
 EXPANDED = len(sys.argv) > 1 and sys.argv[1] == "expanded"
 SFX = "_dedicated" if os.environ.get("EXP_VARIANT", "") == "dedicated" else ""  # EXP_VARIANT as in R/expanded_common.R
 if EXPANDED:
-    IN, OUT, TAB, YMAX = f"results/expanded{SFX}/part2_curve", f"results/expanded{SFX}/figures", f"results/expanded{SFX}/tables", 20
-    N_CELLS = pd.read_csv(f"{IN}/holdout_metrics.csv").pipe(lambda m: int(round((m.n_held_cells / m.frac).median())))  # cells in the pool
+    IN, OUT, TAB, YMAX = f"results/expanded{SFX}/part2_curve", f"results/expanded{SFX}/figures", f"results/expanded{SFX}/tables", 25  # grand mean ~22 pp
+    _m = pd.read_csv(f"{IN}/holdout_metrics.csv")[["frac", "n_held_cells"]].drop_duplicates()
+    # cells in the pool: the N for which round(frac * N) reproduces every split's held-out count (the ratio's median is biased at 1 %)
+    N_CELLS = max(range(10, 5000), key=lambda n: (sum(round(f * n) == k for f, k in zip(_m.frac, _m.n_held_cells)), -n))
 else:
     IN, OUT, TAB, N_CELLS, YMAX = "results/part2_curve", "results/figures", "results/tables", 172, 20
 os.makedirs(OUT, exist_ok=True); os.makedirs(TAB, exist_ok=True)
@@ -66,7 +68,7 @@ for _, x in off.iterrows():
     print(f"clipped (above {YMAX} pp): {x.predictor} at {x.pct}%: {x.run_mae_pp:.1f} pp [{x.ci_lo:.1f}, {x.ci_hi:.1f}]")
 ax.set_xlabel(f"Cells held out (LLM × scaffold × benchmark × LLM settings), % of {N_CELLS}", fontsize=14)
 ax.set_ylabel("Run-accuracy MAE on held-out runs (pp)", fontsize=14)
-ax.set_title("MAE of predicted success rates on heldout cells vs holdout fraction" + (" (expanded data)" if EXPANDED else ""), fontsize=16)
+ax.set_title("MAE of predicted success rates on heldout cells vs holdout fraction" + ("\n(expanded data)" if EXPANDED else ""), fontsize=16)
 ax.grid(True)
 # legend grouped by column (filled column-wise): left = GLMER model and its noise floor, right = linear model and training averages
 ORDER = ["GLMER model, selected formula (mine)", "GLMER model, full-data (in-sample)",
@@ -123,4 +125,4 @@ if EXPANDED:
         for _, x in d_[(d_.predictor.isin([k for k, *_ in SERIES[:3]])) & (d_[col_] > YMAX)].iterrows():
             print(f"clipped (HAL-run figure, above {YMAX} pp): {x.predictor} at {x.pct}%: {x[col_]:.1f} pp")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), fontsize=9.5, ncol=2)
-    fig.tight_layout(); fig.savefig(f"{OUT}/holdout_curve_hal_runs.png", dpi=160)
+    fig.tight_layout(); fig.savefig(f"{OUT}/holdout_curve_hal_runs.png", dpi=160, bbox_inches="tight")

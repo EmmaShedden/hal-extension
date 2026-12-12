@@ -179,7 +179,11 @@ Ability is the generalist effect plus the scaffold BLUP (zero) plus the mean sca
    * **Effort, reasoning-model status and the generalist flag stay null.**
    * **A Ruan-style PCA** of the GLMER-implied noiseless model × benchmark matrix gives 97.7 % at 3 PCs (Ruan et al.: ≈ 97 %). One simulated run per cell gives 90.6 %.
      This is implied by the model class, not an independent estimate.
-   * Holdout results for the full set are in REPORT.md §7.4–7.5.
+   * **Holdout (REPORT.md §7.4–7.5).** The cell-holdout refit MAE is 6.6 pp at 1 % held out, rising to 8.7 pp at 50 % and 9.1 pp at 60 %, about the same as on HAL alone.
+     * The data is harder: the baselines are 2–3 pp worse than on HAL, so the refit's margin over the best baseline is larger (3.2 pp at 1 %, 2.2 pp at 50 %).
+     * The refit beats every baseline up to 80 % held out, against 60 % on HAL alone. It breaks down only at 90 % (23 pp; 39 training cells for 35 fixed coefficients).
+     * On HAL's own runs, the pooled fit predicts better than the HAL-only fit at every fraction: 0.4–1.0 pp at 1–50 %, and 1–2 pp at 60–80 %.
+     * Compared with the dedicated-only set, overall error is 0.2–0.7 pp higher, mostly from the new SWE-bench runs (§7.4).
 
 * Specialized scaffolds sit on different benchmarks, so ranking them against each other assumes the Generalist does equally well relative to the specialists everywhere. The scaffold × benchmark term (SD 0.39) says that holds only roughly.
 

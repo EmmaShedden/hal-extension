@@ -1125,7 +1125,69 @@ The design is §6.4's, unchanged (formula `c023`; 10 / 25 / 50 % of cells; 20 re
 
 ### 7.5 Part 2c holdout-fraction curve (`R/20`)
 
-*Pending: queued after §7.4 (the full 600-split grid of §6's design).*
+The design is §4d's, unchanged, on **389 cells / 401 runs**: 11 fractions, the same repetition counts and seeds, formula `c023`, and §7.4's predictors.
+* **Splits.** 600, plus 20 from the pre-registered top-up rule at 90 % (SE 1.41 pp > 0.35, so the repetitions were doubled once with seeds from 3601).
+  * After the top-up the SE at 90 % is 0.85 pp. The rule allows only one doubling. Every other fraction has SE ≤ 0.27 pp.
+  * The 10 / 25 / 50 % rows reuse §7.4's 60 fits, and reproduce them exactly (360 of 360 metric rows).
+* **Fits.** All 620 refits succeeded. Only 4 needed a fallback (bobyqa, all at 90 %).
+* **Coverage redraws.** The training cells must cover every level of the fixed effects. That took 24 / 70 redraws on average at 75 / 80 %, and about 43,000 at 90 %: at 90 % only 39 training cells must cover 17 benchmarks and every provider and effort level.
+  The 90 % splits are therefore strongly conditioned and not representative random splits.
+* **Noise floor.** It is model-based, as in §4d, and is **4.5 pp** on all runs (2.3 pp from task coin flips alone); 4.9 pp on HAL runs.
+  The expanded data has 19 replicate-run pairs (in 8 cells). They differ by 3.3 pp on average, consistent with the model-based floor.
+
+**Results** (run-accuracy MAE in pp, mean over splits [95 % CI]; `results/expanded/tables/holdout_curve.md`, `results/expanded/part2_curve/`). The HAL-only curve of §4d is in the last column.
+
+| Held out (cells) | Splits | GLMER refit | Additive | Benchmark mean | Same model × benchmark | Grand mean | Refit AUC | §4d refit (HAL only) |
+|---|---|---|---|---|---|---|---|---|
+| 1 % (4) | 240 | **6.59** [6.16, 7.03] | 9.77 | 12.85 | 10.69 | 21.5 | 0.890 | 6.62 |
+| 5 % (19) | 120 | **6.86** [6.53, 7.18] | 9.88 | 13.26 | 10.64 | 22.2 | 0.897 | 6.55 |
+| 10 % (39) | 60 | **7.07** [6.76, 7.38] | 9.89 | 13.38 | 10.68 | 21.9 | 0.898 | 6.67 |
+| 20 % (78) | 30 | **7.36** [7.05, 7.68] | 10.26 | 13.21 | 10.71 | 22.7 | 0.901 | 6.92 |
+| 25 % (97) | 30 | **7.75** [7.45, 8.04] | 10.27 | 13.16 | 11.06 | 22.2 | 0.894 | 7.23 |
+| 40 % (156) | 20 | **7.86** [7.63, 8.09] | 10.30 | 13.19 | 11.03 | 22.3 | 0.893 | 7.61 |
+| 50 % (194) | 20 | **8.68** [8.36, 9.00] | 10.92 | 13.48 | 11.41 | 21.9 | 0.884 | 8.36 |
+| 60 % (233) | 20 | **9.12** [8.75, 9.48] | 11.62 | 13.42 | 12.03 | 21.9 | 0.878 | 9.39 |
+| 75 % (292) | 20 | **11.32** [11.03, 11.61] | 13.20 | 13.76 | 13.35 | 21.9 | 0.858 | 11.81 |
+| 80 % (311) | 20 | **12.65** [12.08, 13.21] | 14.20 | 14.04 | 14.22 | 22.1 | 0.843 | 13.90 |
+| 90 % (350) | 40 | 23.24 [21.52, 24.96] | 18.51 | **15.13** | 18.50 | 22.1 | 0.736 | 30.18 |
+
+![Cell-holdout error vs holdout fraction, expanded data](results/expanded/figures/holdout_curve_mae.png)
+
+**HAL runs only** (`R/20`'s head-to-head with §4d, as in §7.4; Welch difference of the split means):
+
+| Held out | Expanded fit, HAL runs | §4d HAL-only fit | Difference [95 % CI], p |
+|---|---|---|---|
+| 1 % | 5.63 [5.03, 6.23] | 6.62 | −0.99 [−1.78, −0.21], 0.014 |
+| 5 % | 6.00 [5.68, 6.33] | 6.55 | −0.54 [−1.01, −0.08], 0.022 |
+| 10 % | 6.24 [5.84, 6.63] | 6.67 | −0.43 [−1.00, 0.14], 0.13 |
+| 20 % | 6.84 [6.50, 7.18] | 6.92 | −0.08 [−0.50, 0.34], 0.72 |
+| 25 % | 6.73 [6.42, 7.05] | 7.23 | −0.49 [−1.03, 0.04], 0.069 |
+| 40 % | 7.17 [6.89, 7.45] | 7.61 | −0.44 [−0.87, −0.02], 0.043 |
+| 50 % | 7.86 [7.53, 8.20] | 8.36 | −0.50 [−1.08, 0.09], 0.095 |
+| 60 % | 8.30 [7.97, 8.63] | 9.39 | −1.09 [−1.66, −0.52], < 0.001 |
+| 75 % | 10.19 [9.75, 10.63] | 11.81 | −1.63 [−2.44, −0.81], < 0.001 |
+| 80 % | 11.67 [10.96, 12.37] | 13.90 | −2.23 [−3.47, −1.00], < 0.001 |
+| 90 % | 23.01 [21.03, 24.99] | 30.18 | −7.17 [−10.94, −3.40], < 0.001 |
+
+![Held-out HAL runs: HAL-only vs expanded training data](results/expanded/figures/holdout_curve_hal_runs.png)
+
+**Interpretation.**
+1. **The curve keeps the shape of §4d and extends further.** The refit degrades smoothly from 6.6 pp at 1 % to 9.1 pp at 60 %.
+   * Unlike the HAL-only curve, it still beats every baseline at 75 % and 80 %, with non-overlapping CIs. At 80 % it scores 12.7 [12.1, 13.2] against 14.0 [13.7, 14.4] for the benchmark mean.
+   * It breaks down only at 90 % (23.2 pp; it beats the benchmark mean in 1 of 40 splits). At that point 39 training cells remain for the formula's 35 fixed coefficients.
+   * The breakdown point moved because what matters is the number of training cells per fixed coefficient, not the fraction held out. At 80 %, the expanded training set has 78 cells for 35 coefficients; §4d's had 34 for 20.
+2. **The overall error is about the same as §4d's at low fractions** (6.6–7.1 pp at 1–10 %, against 6.6–6.7).
+   * This is on harder data. The baselines are 2–3 pp worse than on HAL alone (benchmark mean 12.9–13.5 against 10.4–10.8), because the expanded runs vary much more within a benchmark.
+   * So the refit's advantage over the best baseline is larger here: 3.2 pp at 1 % and 2.2 pp at 50 % (§4d: 3.2 and 1.3).
+3. **On the HAL runs, the expanded fit is better than the HAL-only fit at every fraction.**
+   * The gain is 0.4–1.0 pp at 1–50 % (significant at 1, 5 and 40 %), and grows to 1.1–2.2 pp at 60–80 %.
+   * The data added from other sources helps predict HAL's own held-out runs. At high fractions this is mostly because more training cells remain.
+4. **Relation to the noise floor.** The refit is within about 2.1 pp of the 4.5 pp floor at 1 %. Removing the floor in quadrature (as in §4d) leaves about 4.8 pp of systematic error at 1 %, rising to 7.4 pp at 50 %.
+5. **Against the dedicated-sources-only curve (§6.5).** Only the 1 % fraction was computed there: 6.24 [5.78, 6.70] pp, against 6.59 [6.16, 7.03] here.
+   The 0.35 pp gap is the same direction and size as in the cell holdout (§7.4): the incidental-source runs are harder to predict, and the HAL runs are predicted better.
+6. **Caveats.**
+   * At ≥ 75 % the coverage conditioning is strong; at 90 % it is extreme. Those splits are easier than random splits would be, and they over-represent configurations whose levels are common.
+   * The HAL-run comparison at 60 / 80 / 90 % pairs 20 expanded splits with §4d's 40.
 
 ## 8. Limitations
 * **Selection on all the data.** The formula was chosen on the full paper data, so the Part 2 holdout reuses a design selected with the held-out cells present. The user specified this. The effect is small because only 64 candidates were compared.
@@ -1185,7 +1247,7 @@ python -I scripts/expanded/collect_D_epoch.py --from-dedicated; python -I script
 python -I scripts/expanded/build_expanded.py      # also runs check_duplicates.py and writes corrections_applied.csv
 ./run_R.sh R/13_expanded_fit.R 64; ./run_R.sh R/14_expanded_report.R 24; ./run_R.sh R/15_expanded_compare.R; ./run_R.sh R/16_expanded_generalist_slope.R
 ./run_R.sh R/21_expanded_domain_slopes.R; ./run_R.sh R/24_expanded_benchmark_contrasts.R; ./run_R.sh R/17_ruan_pca_simulated.R 500
-./run_R.sh R/18_expanded_holdout.R 60; ./run_R.sh R/19_expanded_holdout_hal_subset.R; ./run_R.sh R/20_expanded_holdout_curve.R 80
+./run_R.sh R/18_expanded_holdout.R 60; ./run_R.sh R/19_expanded_holdout_hal_subset.R; ./run_R.sh R/20_expanded_holdout_curve.R 80; ./run_R.sh R/20_expanded_holdout_curve.R 20 0.9:20   # top-up
 python scripts/make_benchmark_difficulty_figure.py --expanded; python scripts/make_scaffold_ability_figure.py [--by-domain]
 python scripts/make_domain_slope_figures.py; python scripts/make_ruan_pca_figure.py; python -I scripts/make_holdout_curve_figure.py expanded
 ```

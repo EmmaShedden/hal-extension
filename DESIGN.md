@@ -485,6 +485,11 @@ No holdout / interpolation (Part 2) is run on the expanded data. (Superseded 202
 * *Outcome, cell holdout (R/18, R/19; recorded after the run).* 389 cells / 401 runs; 60/60 refits converged with default `CTRL`; 0 / 3 / 9 singular; redraws 0 / 3 / 15.
   Refit run MAE 7.32 / 7.98 / 8.68 pp (dedicated 6.89 / 7.31 / 8.53), against additive 9.91 / 10.21 / 10.92 (9.21 / 9.42 / 10.22). On the HAL runs: 6.49 / 6.86 / 7.86
   against Part 2's 7.10 / 7.07 / 8.36 (differences −0.61 / −0.21 / −0.50, all CIs contain 0). REPORT §7.4.
+* *Outcome, holdout-fraction curve (R/20; recorded after the run).* 600 splits plus the top-up rule at 90 % (SE 1.41 → 0.85 pp after one doubling; seeds from 3601). No other fraction exceeded 0.35 pp.
+  All 620 refits succeeded; 4 used the bobyqa fallback (all at 90 %). R/18's 60 fits were reused and reproduced exactly.
+  Coverage redraws: 24 / 70 / about 43,000 on average at 75 / 80 / 90 %, so the 90 % splits are strongly conditioned.
+  Refit 6.59 (1 %) → 9.12 (60 %) → 12.65 (80 %) → 23.24 (90 %) pp. It beats every baseline through 80 % (§4d: through 60 %).
+  On HAL runs it is below §4d at every fraction (−0.08 to −2.23 pp through 80 %). Noise floor 4.5 pp; 19 replicate pairs, 3.3 pp apart. REPORT §7.5.
 
 ## Added analysis (2026-12-11, requested): Ruan et al. PCA on a GLMER-simulated, noiseless agent-eval matrix (REPORT §6.3)
 **Request.** Use the fitted GLMER to simulate a noiseless agent-eval dataset. Then apply the PCA of Ruan, Maddison and Hashimoto

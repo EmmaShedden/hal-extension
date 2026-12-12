@@ -1,0 +1,20 @@
+cell,origin,n_runs,abs_diff_pp
+deepseek-r1|CORE-Agent|CORE-Bench Hard|default,HAL,2,4.44444444444444
+claude-opus-4.1|SciCode Tool Calling Agent|SciCode|high,HAL,2,1.53846153846154
+o3|OSWorld o3 agent|OSWorld-Verified|default,F,3,8.03324099722992
+o3|OSWorld o3 agent|OSWorld-Verified|default,F,3,14.1274238227147
+o3|OSWorld o3 agent|OSWorld-Verified|default,F,3,6.09418282548477
+autoglm|AutoGLM agent|OSWorld-Verified|default,F,2,1.0933726340481
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|high,H,2,0
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,0
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,2.56410256410257
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,2.56410256410256
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,2.56410256410257
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,2.56410256410257
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,2.56410256410256
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,2.56410256410257
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,5.12820512820512
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,0
+gpt-5.4|Codex CLI|CORE-Bench Hard v1.1|default,H,5,5.12820512820512
+kimi-k3|Codex CLI|CORE-Bench Hard v1.1|high,H,2,2.56410256410256
+kimi-k3|OpenCode|CORE-Bench Hard v1.1|high,H,2,0
