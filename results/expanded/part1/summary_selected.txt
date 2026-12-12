@@ -1,0 +1,67 @@
+Generalized linear mixed model fit by maximum likelihood (Laplace
+  Approximation) [glmerMod]
+ Family: binomial  ( logit )
+Formula: cbind(k, n - k) ~ provider + reasoning_model + release_years_z +  
+    effort + generalist + benchmark + domain:release_years_z +  
+    (1 | task) + (1 | run) + (1 | model) + (1 | scaffold) + (1 |  
+    model:benchmark) + (1 | model:scaffold)
+   Data: d
+Control: CTRL
+
+      AIC       BIC    logLik -2*log(L)  df.resid 
+  65776.7   66154.0  -32847.3   65694.7     73236 
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-12.531  -0.396  -0.077   0.382  31.986 
+
+Random effects:
+ Groups          Name        Variance Std.Dev.
+ task            (Intercept) 5.03669  2.2443  
+ run             (Intercept) 0.17501  0.4183  
+ model:scaffold  (Intercept) 0.28463  0.5335  
+ model:benchmark (Intercept) 0.06599  0.2569  
+ model           (Intercept) 0.24503  0.4950  
+ scaffold        (Intercept) 0.66103  0.8130  
+Number of obs: 73277, groups:  
+task, 2629; run, 401; model:scaffold, 266; model:benchmark, 197; model, 62; scaffold, 44
+
+Fixed effects:
+                                       Estimate Std. Error z value Pr(>|z|)    
+(Intercept)                             1.78825    0.68708   2.603 0.009250 ** 
+providerAnthropic                       0.30308    0.24613   1.231 0.218178    
+providerGoogle                         -0.14903    0.33828  -0.441 0.659530    
+providerDeepSeek                       -0.87942    0.40038  -2.196 0.028060 *  
+providerAlibaba                        -0.38730    0.45685  -0.848 0.396567    
+providerByteDance                      -1.19142    0.56743  -2.100 0.035756 *  
+providerMeta                           -2.35503    0.66210  -3.557 0.000375 ***
+providerMoonshot                        0.58225    0.59740   0.975 0.329736    
+providerOther                           0.15828    0.90609   0.175 0.861328    
+providerZhipu                           0.12766    0.70703   0.181 0.856718    
+reasoning_modelTRUE                    -0.22230    0.35558  -0.625 0.531854    
+release_years_z                         3.74591    0.50707   7.387 1.50e-13 ***
+effortdefault                           0.14199    0.22963   0.618 0.536340    
+effortlow                              -0.16897    0.21570  -0.783 0.433415    
+efforthigh                              0.13632    0.11092   1.229 0.219044    
+generalistTRUE                         -0.09459    0.38705  -0.244 0.806930    
+benchmarkCORE-Bench Hard               -2.30206    0.52991  -4.344 1.40e-05 ***
+benchmarkCORE-Bench Hard v1.1           0.91241    0.80910   1.128 0.259453    
+benchmarkMLE-bench                     -2.99884    1.28999  -2.325 0.020088 *  
+benchmarkOnline Mind2Web               -1.20399    0.70239  -1.714 0.086504 .  
+benchmarkOSWorld-Verified              -2.58866    0.97440  -2.657 0.007892 ** 
+benchmarkSciCode                       -7.32873    1.01515  -7.219 5.22e-13 ***
+benchmarkScienceAgentBench             -3.54139    0.49092  -7.214 5.44e-13 ***
+benchmarkSWE-bench Lite                -1.39226    1.47232  -0.946 0.344341    
+benchmarkSWE-bench Verified            -1.28027    0.68016  -1.882 0.059795 .  
+benchmarkSWE-bench Verified Mini       -2.60372    0.38948  -6.685 2.31e-11 ***
+benchmarkTAU-bench Airline             -1.44532    0.50421  -2.867 0.004150 ** 
+benchmarktau2-bench airline             0.25067    1.59243   0.157 0.874919    
+benchmarktau2-bench retail             -0.37959    1.53931  -0.247 0.805222    
+benchmarktau2-bench telecom             1.29860    1.55932   0.833 0.404958    
+benchmarkTerminal-Bench 2.0            -3.49392    0.67709  -5.160 2.47e-07 ***
+benchmarkUSACO                         -1.38966    0.70503  -1.971 0.048717 *  
+release_years_z:domaincustomer_service -2.62577    0.88911  -2.953 0.003144 ** 
+release_years_z:domainscience          -1.78387    0.64387  -2.771 0.005597 ** 
+release_years_z:domainweb              -1.50290    0.72834  -2.063 0.039068 *  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1

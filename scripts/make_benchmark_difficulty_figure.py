@@ -33,7 +33,7 @@ fe = pd.read_csv(f"{IN}/fixed_effects.csv")
 b = fe[fe.term.str.startswith("benchmark")].set_index("term").est
 b.index = b.index.str.removeprefix("benchmark")
 b["GAIA"] = 0.0
-assert len(b) == (16 if EXP else 8) and ((-(b - b.mean()))[diff.index] - diff).abs().max() < 1e-6
+assert len(b) == len(ef) and ((-(b - b.mean()))[diff.index] - diff).abs().max() < 1e-6
 print(pd.DataFrame({"difficulty": diff, "lo": lo, "hi": hi}).round(3).to_string())
 
 # domain of each benchmark (as used by the model's domain slopes), colored with the default cycle in alphabetical order

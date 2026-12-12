@@ -167,10 +167,25 @@ Ability is the generalist effect plus the scaffold BLUP (zero) plus the mean sca
 | HAL Generalist | −1.04 |
 
 * On a benchmark where both exist, choosing a task-specific scaffold over the HAL Generalist is worth about 1.1 logits. That is roughly the gap between a mid-table model and a top one.
+10. **Pooling all public per-task agent results (REPORT.md §6–7) keeps the model structure and fixes the HAL-only small-sample artefacts.**
+   * The final expanded set (§7) has **401 runs and 96,711 attempts** (HAL only: 174 runs, 21,333). It covers 62 models, 44 scaffolds and 17 benchmarks from 2023-11 to 2026-07, and was checked for duplicate runs across sources.
+   * **The same formula is selected** (`c028` minus scaffold × benchmark), and it is non-singular. Task difficulty dominates (SD 2.2).
+     The task, run and benchmark estimates agree with the HAL-only fit (r = 0.95–0.98).
+   * **Model and scaffold now have constant abilities** (SD 0.50 and 0.81). The HAL Generalist penalty survives as a scaffold effect (−1.2 logits), not as a fixed effect.
+   * **Release-date progress is domain-specific and clearly supported** (p = 0.002): coding +3.2 logits/yr, web +1.9, science +1.7, customer service +0.9 (n.s.).
+   * **Provider and the model × benchmark term depend on the data.**
+     * Provider matters on the full set (p = 0.007; Meta, ByteDance and DeepSeek below their release-date trend) but not on the dedicated-only set (p = 0.54).
+     * The model × benchmark interaction weakens as sources are added (p = 0.011 → 0.057).
+   * **Effort, reasoning-model status and the generalist flag stay null.**
+   * **A Ruan-style PCA** of the GLMER-implied noiseless model × benchmark matrix gives 97.7 % at 3 PCs (Ruan et al.: ≈ 97 %). One simulated run per cell gives 90.6 %.
+     This is implied by the model class, not an independent estimate.
+   * Holdout results for the full set are in REPORT.md §7.4–7.5.
+
 * Specialized scaffolds sit on different benchmarks, so ranking them against each other assumes the Generalist does equally well relative to the specialists everywhere. The scaffold × benchmark term (SD 0.39) says that holds only roughly.
 
 ## Caveats
 * **Small samples.** There are only 15 models and 10 scaffolds, so model-level coefficients have wide CIs, and χ² p-values for model-level terms are optimistic. The domain slopes are descriptive.
 * **Design changes after fitting.** PF-2 changed the random structure after the results were seen, in response to the statistical audit (AUDIT.md). The pre-registered `c027` results remain in git history (commit `e4812fe`), and REPORT.md §2 compares the two.
 * **Selection and holdout share data.** The formula was selected on the full paper data before the holdout, as the prompt required.
+* **Expanded-data grading is heterogeneous.** Sources use different harnesses, graders and evaluator versions. The τ² stale-graded tasks and other audit findings are corrected in §7 only (`audit/`).
 * **Benchmark coverage.** AssistantBench is excluded because its per-task partial-credit scores can't be matched to task ids. LLM-judge corrections exist for TAU-bench only.

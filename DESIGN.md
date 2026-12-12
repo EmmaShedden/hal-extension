@@ -477,6 +477,11 @@ No holdout / interpolation (Part 2) is run on the expanded data. (Superseded 202
   (comparison with Part 1 `c028`), R/16, R/21 (domain slopes), R/17 (Ruan PCA), R/18 (cell holdout, seeds 1–60), R/19 and
   R/20 (the full holdout-fraction curve: same grid, reps and seeds; held-out counts are round(fraction × the new cell count)).
   The dedicated-only results stay in `results/expanded_dedicated/` (REPORT §6) and are compared with these in REPORT §7.
+* *Outcome, full-data part (recorded after the runs; no design change).* Selection: 64/64 valid and converged (65 min), 48 singular. `c023` was selected
+  again (non-singular); `c020` is +0.5 and `c028` +2.0. R/14 needed two fixes that do not change any estimate. emmeans' reference-grid limit was raised (10,880 rows
+  > 10,000 with the new provider levels). And `REUSE_LRT=1` re-reads the LRT tables already written by the crashed run. An integer overflow in `R/metrics.R: auc`
+  (n1 × n0 > 2³¹ at 96,711 attempts) gave NA, fixed with doubles; dedicated and HAL inputs are below the limit, so earlier AUCs are unaffected.
+  Results are in REPORT §7.1–7.3: provider LRT p = 0.007 (dedicated 0.54), model × benchmark p = 0.057, coding slope 3.16 logits per year (3.90), and PCA PC1–3 97.7 %.
 
 ## Added analysis (2026-12-11, requested): Ruan et al. PCA on a GLMER-simulated, noiseless agent-eval matrix (REPORT §6.3)
 **Request.** Use the fitted GLMER to simulate a noiseless agent-eval dataset. Then apply the PCA of Ruan, Maddison and Hashimoto

@@ -18,6 +18,12 @@ fwrite(fe, file.path(out, "fixed_effects.csv"))
 tl <- attr(terms(lme4::nobars(formula(m))), "term.labels")
 bars <- vapply(lme4::findbars(formula(m)), function(b) deparse(b[[3]]), "")
 jobs <- c(lapply(tl, function(t) list(kind = "fixed", t = t)), lapply(bars, function(g) list(kind = "random", t = g)))
+# REUSE_LRT=1: read the LRT tables written by an earlier run of this script on the same selected model (skips the refits)
+lrt_files <- file.path(out, c("lrt_fixed_terms.csv", "lrt_random_terms.csv"))
+if (Sys.getenv("REUSE_LRT") == "1" && all(file.exists(lrt_files))) {
+  res <- rbind(cbind(kind = "fixed", fread(lrt_files[1])), cbind(kind = "random", fread(lrt_files[2])))
+  stopifnot(setequal(res$term, c(tl, bars))); cat("LRT tables reused\n")
+} else {
 res <- mclapply(jobs, function(j) {
   if (j$kind == "fixed") {
     drop <- tl[vapply(strsplit(tl, ":", fixed = TRUE), function(p) j$t %in% p || identical(paste(p, collapse = ":"), j$t), TRUE)]
@@ -39,8 +45,10 @@ if (any(bad)) print(res[bad])
 res <- do.call(rbind, res[!bad])
 fwrite(res[res$kind == "fixed", -1], file.path(out, "lrt_fixed_terms.csv"))
 fwrite(res[res$kind == "random", -1], file.path(out, "lrt_random_terms.csv"))
+}
 
 rd <- if ("release_years_z" %in% names(fixef(m)) || any(grepl("release_years_z", tl))) "release_years_z" else "log_release_age_z"
+emm_options(rg.limit = 1e5)  # all-sources fit: 17 benchmarks x 10 providers x ... exceeds the default 10,000-row grid
 emm <- emmeans(m, ~ benchmark, at = setNames(list(0), rd), data = d, nesting = NULL)
 fwrite(as.data.frame(summary(emm)), file.path(out, "emmeans_benchmark.csv"))
 ef <- as.data.frame(summary(contrast(emm, "eff", adjust = "none"), infer = TRUE))

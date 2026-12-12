@@ -25,7 +25,7 @@ ci <- function(x) { m <- mean(x); s <- sd(x); q <- qt(0.975, length(x) - 1) * s 
 summ <- function(dt, data) dt[, { v <- ci(mae); .(data = data, mae = v[1], sd = v[2], lo = v[3], hi = v[4],
                                                runs_mean = mean(n_runs), runs_min = min(n_runs), runs_max = max(n_runs)) },
                               by = .(frac, predictor)]
-out <- rbind(summ(split_h, "HAL-only (R/04, c028)"), summ(split_e, "expanded (R/18, c023), HAL runs only"))
+out <- rbind(summ(split_h, "HAL-only (R/04, c028)"), summ(split_e, sprintf("expanded (R/18, %s), HAL runs only", readLines(file.path(EXP_DIR, "selected_formula.txt"))[1])))
 # Welch difference of the means, per predictor (independent splits)
 diff <- merge(split_e, split_h, by = c("frac", "rep", "predictor"), suffixes = c("_e", "_h"))[
   , { t <- t.test(mae_e, mae_h); .(hal_only = mean(mae_h), expanded = mean(mae_e), diff = mean(mae_e) - mean(mae_h),

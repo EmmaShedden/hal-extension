@@ -509,6 +509,22 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 
 ## 6. Expanded dataset (dedicated sources only)
 
+> **Archived (2026-12-12).** This section is the expanded analysis on the *dedicated* source list only
+> (`expanded_dataset/dedicated_sources/`). It is superseded by §7, which adds the incidental sources (section I) and the
+> source-audit corrections. Outputs: `data/expanded_dedicated/`, `results/expanded_dedicated/`, `results/ruan_pca/expanded_dedicated/`;
+> reproduce with `EXP_VARIANT=dedicated`. The later audits (`audit/expanded_sources_dedicated_audit.md`, `audit/expanded_tau2_advani_audit.md`)
+> found data issues that are present here and corrected only in §7:
+> * 12 τ² runs coded `default` effort when `submission.json` says `high`.
+> * Gemini 3 Flash τ² airline and Qwen3-Max-Thinking-Preview τ² airline / retail were graded on pre-v1.0 task definitions (13 airline tasks;
+>   Qwen3-Max retail has a different reward basis on every task). Flash airline therefore enters at 67.0 % instead of the leaderboard's 82.5 %.
+> * τ² infrastructure-error simulations are dropped, so "24 exact" in the table below holds only when they are scored 0. Five runs differ from the
+>   leaderboard (largest: GLM-5 telecom 98.0 % vs 86.8 %, 52 dropped simulations).
+> * Terminal-Bench row 97 (Terminus 2 / GPT-OSS-120B) has every trial twice (925 attempts instead of 463).
+> * Five gpt-4o runs used older checkpoints but took HAL's gpt-4o release date (2024-11-20). Four other release dates were off (qwen3.6-plus,
+>   qwen3.6-max-preview, autoglm, holo3), and two CORE v1.1 Opus 4.6 runs were coded effort `none`.
+>
+> A content-based duplicate check found no run included twice (§7, Data).
+
 **Question.** Does the Part 1 model still describe agent performance when the HAL paper data is pooled with every other
 public source of per-task agent results on overlapping benchmarks, models and scaffolds? And how much does the fit change?
 Design: DESIGN.md "Expanded dataset", logged before the expanded fits were seen. The Part 2 cell holdout was added later on request (§6.4).
@@ -783,7 +799,166 @@ The grand-mean baseline is 21.9 / 22.7 / 22.7 pp.
   * The errors are lowest on SciCode (2.4), τ² telecom (4.4) and ScienceAgentBench (5.1).
 * **The gap to the in-sample fit** (~1.1 pp) is 6–7 pp, as in Part 2. It is the cost of not running a combination, including the run's own effect (SD 0.40).
 
-## 7. Limitations
+### 5. Part 2c holdout-fraction curve (stopped; partial)
+
+`R/20_expanded_holdout_curve.R` was stopped when the incidental sources were added. 191 of its 600 splits had finished, all at the 1 % fraction
+(3 of 345 cells held out). Their saved fits were re-scored (`salvage` mode; `results/expanded_dedicated/part2_curve/PARTIAL_RUN.md`). At 1 % the refit
+run MAE is 6.24 pp [5.78, 6.70] (191 splits), against the full-data model 1.03, additive 8.63, model × benchmark mean 8.89, benchmark mean 10.64 and
+grand mean 23.05 pp. On the held-out HAL runs it is 5.82 pp against the HAL-only curve's 6.62 at 1 % (difference −0.80 [−1.66, 0.06]).
+The other fractions were not computed for this variant; the full curve is in §7.5.
+
+## 7. Expanded dataset (all sources: dedicated + incidental)
+
+**Question.** As §6, with the incidental sources added and the source-audit corrections applied. How do the §6 results change?
+Design: DESIGN.md "Expanded dataset, all sources", written before any all-sources fit; the pipeline is §6's, unchanged, with `EXP_VARIANT` unset.
+Outputs: `data/expanded/`, `results/expanded/`, `results/ruan_pca/expanded/`.
+
+### Data
+
+`expanded_dataset/incidental_sources/runs.csv` (282 rows) is the 236 dedicated rows plus **section I** (46 paper-sourced runs). Per-task data
+follows `expanded_dataset/incidental_sources/tasks_generation_instructions.md` (collectors `scripts/expanded/collect_I_*.py`).
+
+| Source (new in section I) | Listed | In fit | Benchmark | Collected headline vs published |
+|---|---|---|---|---|
+| I1. Multi-SWE-bench (ByteDance-Seed, arXiv 2504.02605): MagentLess, MopenHands, MSWE-agent × 12 models | 36 | 36 | SWE-bench Verified | 27 exact; 9 unpublished (computed) |
+| I2. SWE-bench/experiments folders listed in arXiv 2611.06803 Table 3 (SWE-agent 2024, OpenHands CodeAct 2.1, Agentless 1.5, AutoCodeRover v2.0) | 6 | 6 | SWE-bench Verified | exact |
+| I3. OpenHands CodeAct v1.9 outputs (arXiv 2407.16741) | 3 | 3 | SWE-bench Lite | exact |
+| I4. TRAIL (arXiv 2505.08638) | 1 | 0 | GAIA | **deferred**: gated, needs gated GAIA gold answers |
+
+* **Multi-SWE-bench "python" is SWE-bench Verified.** Its 500 ids equal `princeton-nlp/SWE-bench_Verified`. The HF zips hold trajectories only;
+  resolution comes from the official `multi-swe-bench/experiments` `results.json`. Nine runs carry different folder dates in the two repos (matched by agent × model).
+* **The I2 folders** are ordinary leaderboard submissions in the same repo as section C. Their resolve rates match arXiv 2611.06803's Table 3
+  (Johnson & Helm, "Task-efficient agent evaluation using cached traces"), and none is one of section C's 22 folders.
+* **Task sharing.** SWE-bench Verified, Verified Mini and Lite now share one task namespace (same instance id = same task). 93 of Lite's 300 instances are Verified instances.
+* **New models.** gpt-4-turbo, gpt-4o-2024-05-13, gpt-4o-2024-08-06, gpt-4o-mini, o1, o3-mini, doubao-1.5-pro / -thinking (ByteDance), qwen2.5-72b and llama-4-maverick.
+  Meta and ByteDance become provider levels (≥ 2 fitted models each).
+  The new scaffolds are kept separate from earlier versions (e.g. "SWE-agent v0 (2024)" vs HAL's SWE-Agent), and none is generalist.
+* **Audit corrections** (`build_expanded.CORRECTIONS`, written to `data/expanded/corrections_applied.csv`; the user's `runs.csv` files are not edited). Evidence is in `audit/`.
+  * τ² effort taken from each `submission.json` (12 runs → high).
+  * τ² stale grading: the 13 airline tasks with pre-v1.0 definitions are set to NA for Gemini 3 Flash (67.0 → 89.9 % on the other 37 tasks) and Qwen3-Max (71.0 → 86.5 %).
+    The Qwen3-Max retail run (tau2 v0.1.3 reward basis) is excluded. Infrastructure-error simulations stay dropped (81, in 5 runs).
+  * Terminal-Bench row 97: its duplicated trials are removed (925 → 463 attempts).
+  * gpt-4o split by checkpoint (5 dedicated runs); four release dates corrected; two CORE v1.1 effort codes; section-I evaluation dates.
+* **Duplicate runs.** `scripts/expanded/check_duplicates.py` (run by the build; `data/expanded/duplicate_check.csv`) found no identity overlap
+  (same file or folder in two sources, including I2 vs C and H vs HAL / A).
+  * It flagged 42 content pairs, each with ≥ 95 % identical outcomes on ≥ 20 shared tasks and the same model. All of them differ in their per-task traces
+    (tokens, latency, steps), and all sit at floor or ceiling accuracy, so none was excluded.
+  * An independent check (Cohen's κ on shared tasks, every run pair) agrees. Every κ ≈ 1 pair is a floor or ceiling pair, e.g. SciCode runs solving 1 of 65 tasks.
+  * The analysis contains no run twice. This was also verified for the §6 data.
+* **Fit set: 401 runs, 96,711 attempts** (73,277 run × task rows; 30 % of attempts are repeated trials).
+  * That compares with 357 runs / 75,833 attempts in §6 and 174 runs / 21,333 in Part 1.
+  * 62 models, 44 scaffolds, 17 benchmarks, 2,629 tasks. Release dates run from 2023-11-06 (gpt-4-turbo) to 2026-07-16.
+  * Excluded: AssistantBench 18, H1 GAIA (deferred) 22, multi-model backbones 13, τ³ banking 1, Qwen3-Max retail 1, TRAIL 1.
+
+### 7.1 Part 1: full-data fit
+
+`R/13`–`R/16`, `R/21`. All 64 candidates are valid and converge (48 singular; 65 min on 64 cores).
+
+* **The selected formula is again `c023`**, non-singular: Part 1's `c028` without `(1|scaffold:benchmark)`.
+* **Runners-up.** `c020`, which also drops `(1|model:benchmark)`, is now only +0.5 AIC behind (§6: +3.2). `c028` is +2.0.
+* **Robustness of the domain slopes.** The best candidate without them is +9.3, and the best with log release date +36 (§6: +9.7 / +21).
+
+| Metric (in sample) | All sources | §6 dedicated | Part 1 |
+|---|---|---|---|
+| Brier, conditional / fixed only | 0.103 / 0.214 | 0.101 / 0.212 | 0.113 / 0.215 |
+| AUC, conditional / fixed only | 0.933 / 0.745 | 0.937 / 0.753 | 0.910 / 0.646 |
+| Run-accuracy MAE (pp), conditional / fixed only | **0.97** / 13.3 | 1.13 / 13.1 | 1.28 / 12.4 |
+| Nakagawa R², marginal / conditional | 0.273 / 0.755 | 0.288 / 0.770 | 0.219 / 0.702 |
+| HAL runs only: run MAE conditional / fixed only | 1.30 / 14.95 | 1.37 / 14.69 | 1.29 / 12.37 |
+| DHARMa row-level dispersion | 1.056 (p < 0.001) | 1.067 | — |
+
+* **The fit is about as good as in §6.** By benchmark the conditional run MAE is 0.2–2.6 pp; the largest are SWE-bench Verified Mini (2.6), CORE v1.1 (2.4) and TAU Airline (1.8).
+* **The new SWE-bench runs are fit closely.** Section I's 45 runs have a conditional run MAE of 0.24 pp.
+
+**Variance components and random-term LRTs** (§6 in brackets)
+
+| Term | SD | Share | χ² (df), p |
+|---|---|---|---|
+| task | 2.24 (2.33) | 51.6 % | 33,625 (1), < 1e-300 |
+| scaffold | 0.81 (0.82) | 6.8 % | 124.9 (2), with model × scaffold, < 1e-25 |
+| model | 0.50 (0.57) | 2.5 % | 58.4 (3), < 1e-11 |
+| model × scaffold | **0.53** (0.43) | 2.9 % | 26.9 (1), 1e-7 |
+| run | 0.42 (0.40) | 1.8 % | 111.4 (1), < 1e-25 |
+| model × benchmark | **0.26** (0.32) | 0.7 % | 2.5 (1), **0.057** (§6: 0.011) |
+
+**Fixed effects: drop-one LRTs**
+
+| Term | χ² (df), p | ΔAIC when dropped | §6 χ² (df), p |
+|---|---|---|---|
+| benchmark | 188.9 (16), < 1e-30 | +156.9 | 160.1 (15), 2e-26 |
+| release date (+ domain slopes) | 57.4 (4), 1e-11 | +49.4 | 48.4 (4), 8e-10 |
+| release × domain | 15.3 (3), 0.002 | +9.3 | 15.7 (3), 0.001 |
+| **provider** | **22.6 (9), 0.007** | **+4.6** | 6.0 (7), 0.54 |
+| effort | 4.1 (3), 0.25 | −1.9 | 4.8 (3), 0.18 |
+| reasoning model | 0.57 (1), 0.45 | −1.4 | 0.29 (1), 0.59 |
+| generalist | 0.04 (1), 0.85 | −2.0 | 0.25 (1), 0.61 |
+
+Release-date slopes by domain (logits per year, Wald 95 % CI; `results/expanded/part1/domain_slopes.csv`):
+
+| | coding | web | science | customer service |
+|---|---|---|---|---|
+| All sources | **3.16** [2.32, 4.00] | 1.89 [0.86, 2.93] | 1.66 [0.69, 2.62] | 0.95 [−0.43, 2.32] |
+| §6 dedicated | 3.90 [2.90, 4.90] | 2.39 [1.34, 3.45] | 1.86 [0.86, 2.87] | 1.06 [−0.42, 2.54] |
+
+![Release-date effect by domain](results/expanded/figures/domain_slope_effect.png)
+
+* **Every slope is flatter.** The new runs extend the release range back to November 2023: coding now has 49 models from 2023-11-06 (§6: 37 from 2024-06-20).
+  The ordering and the interaction test are unchanged.
+* **Provider is supported again** (p = 0.007), mostly through the two new levels: Meta −2.36 (SE 0.66; Llama 4 Maverick and Llama 3.x) and ByteDance −1.19 (0.57), and DeepSeek at −0.88 (0.40; §6 −0.58, n.s.).
+  The §6 conclusion "with release date well identified, provider adds nothing" therefore depended on which providers were in the data. Older open-weight models
+  from Meta, ByteDance and DeepSeek do worse than their release dates predict.
+* **Generalist × release (R/16, exploratory).** Adding `release_years_z:generalist` gives LRT p = 0.058 (§6: 0.17), with a steeper slope for generalist harnesses. It is still not supported at 0.05.
+* **Benchmarks** (centred; figure `results/expanded/figures/benchmark_difficulty.png`). The ordering is as in §6: SciCode hardest (+5.6), τ² telecom easiest (−3.0).
+  * SWE-bench Verified Mini is now 1.3 logits harder than full Verified (+0.87 vs −0.45; §6 gap 0.9). The many 2024–25 Verified submissions widen this harness / source gap.
+  * SWE-bench Lite sits at −0.34 [−2.7, 2.0] (3 runs).
+  * The τ² intervals roughly double (SE 1.5–1.6 vs 0.85); the point estimates barely move. The τ² benchmarks have a single scaffold, so their effects are
+    confounded with that scaffold's random effect and with the customer-service slope. Why this grew with the added (coding-only) data was not diagnosed.
+* **Scaffolds** (`results/expanded/figures/scaffold_ability.png`).
+  * Multi-SWE-bench's three modified agents spread widely: MSWE-agent −1.40, MopenHands −0.73, MagentLess +0.47.
+  * The 2024 SWE-agent (+0.99) matches HAL's SWE-Agent (+0.96).
+  * HAL Generalist (−1.21) and HF Open Deep Research (−1.88) are still near the bottom.
+
+### 7.2 Comparison with Part 1 (`R/15`)
+
+* **The pattern of §6.2 holds.** Against Part 1 `c028`:
+  * Task difficulties correlate 0.98 (1,034 shared HAL tasks), run effects 0.95, model × scaffold 0.90, model × benchmark 0.86.
+  * HAL-benchmark marginal means correlate 0.98, and model ability for the 15 Part 1 models 0.90 (Spearman 0.87).
+* **Model ranking.** gpt-oss-120b falls from 3rd to 10th (§6: 9th). DeepSeek-V3.1 is 5th (§6: 4th). The other models move by ≤ 2 places.
+* **Fixed-only fit of the HAL runs.** It is slightly worse than in §6: 14.95 vs 14.69 pp. GAIA is 30.2, Online Mind2Web 19.4 and TAU 18.5 pp.
+  The covariate part now spans 17 benchmarks and 2023–2026 models.
+* **Relative to §6, the added data changes three conclusions.** Provider matters again. The model × benchmark interaction weakens (SD 0.26, p = 0.057). The release slopes flatten by 10–20 %.
+  Task-level structure, scaffold abilities, the null effort / reasoning / generalist effects and the fit quality do not change.
+
+### 7.3 Ruan et al. PCA on the simulated, noiseless matrix (`R/17`)
+
+The method is §6.3's, unchanged, on 62 models × 17 benchmarks. Only 18.7 % of cells are observed (§6: 21.6 %). PC shares are in %, with the median [95 % range] over 500 draws.
+
+| Matrix (Ruan preprocessing) | All sources: PC1 | PC1–3 | §6 dedicated: PC1 | PC1–3 |
+|---|---|---|---|---|
+| Plug-in | 95.5 | 99.7 | 95.7 | 99.6 |
+| **Posterior draws (primary)** | **92.3** | **97.7** [96.8–98.3] | 90.3 | 96.4 [94.6–97.4] |
+| One simulated run per cell (noisy) | 83.9 | 90.6 [87.6–93.3] | 81.5 | 89.3 [85.2–92.2] |
+| Columns permuted (null) | 16.7 | 41.3 | 17.7 | 45.6 |
+| Empirical, observed cells, Ruan-imputed | 94.9 | 97.6 | 92.3 | 96.6 |
+| Posterior draws, models on ≥ 3 benchmarks | 92.0 | 97.1 | 89.7 | 95.6 |
+| Posterior draws, standardised columns | 88.1 | 96.9 | 85.6 | 94.9 |
+
+![Variance explained by the top PCs](results/ruan_pca/figures/top_pcs.png)
+
+* **The noiseless matrix is slightly more low-dimensional than in §6**: 97.7 % at 3 PCs, which matches Ruan's ≈ 97 %. PC1 is 92 %, against Ruan's ≈ 80 %.
+  This follows from the fit: the model × benchmark interaction, the only model-specific structure beyond the shared time trend, shrank (SD 0.32 → 0.26), and the time trend spans more models.
+* **Per-run noise.** It still costs about 7 pp at 3 PCs (90.6 % noisy).
+* **The §6.3 caveats apply unchanged.** The share is implied by the model class, and most cells are model-filled.
+
+### 7.4 Part 2 cell holdout (`R/18`, `R/19`)
+
+*Pending: running (seeds 1–60, as §6.4).*
+
+### 7.5 Part 2c holdout-fraction curve (`R/20`)
+
+*Pending: queued after §7.4 (the full 600-split grid of §6's design).*
+
+## 8. Limitations
 * **Selection on all the data.** The formula was chosen on the full paper data, so the Part 2 holdout reuses a design selected with the held-out cells present. The user specified this. The effect is small because only 64 candidates were compared.
 * **Post-fit design changes.** PF-2 (after the statistical audit) and PF-3 (a user decision on heredity and keep-it-maximal) changed the random structure and selection rule after results were seen.
   * Each was logged in DESIGN.md before its own results were inspected.
@@ -796,7 +971,7 @@ The grand-mean baseline is 21.9 / 22.7 / 22.7 pp.
 * **Run-level dependence** is now modelled by `(1|run)`. No valid run-level goodness-of-fit test is available for this crossed design (§3, DHARMa), so it rests on the AIC and LRT evidence.
 * **Small-sample inference.** χ² p-values for model-level fixed effects (provider, release date) rest on 15 models and are optimistic.
 
-## 8. Reproduction
+## 9. Reproduction
 ```
 conda env create -f environment.yml                        # fa26-hal (R 4.4.3, lme4 2.0.6, python 3.11)
 python -I scripts/extract_hal_traces.py data/meta/hf_tree.json data/raw/hal_slim data/tmp_zips 12
@@ -832,6 +1007,17 @@ python scripts/make_benchmark_difficulty_figure.py --expanded
 ./run_R.sh R/18_expanded_holdout.R 60   # section 6.4 (~40 min on 60 cores)
 ./run_R.sh R/19_expanded_holdout_hal_subset.R   # section 6.4 head-to-head on HAL runs (seconds; reads saved predictions)
 python scripts/make_figures.py; python scripts/make_task_holdout_figures.py; python -I scripts/make_holdout_curve_figure.py
+# Section 6 (dedicated sources only): every expanded command above with EXP_VARIANT=dedicated (outputs *_dedicated); R/20 was stopped and salvaged:
+EXP_VARIANT=dedicated ./run_R.sh R/20_expanded_holdout_curve.R 48 salvage
+# Section 7 (all sources; EXP_VARIANT unset). Collectors need huggingface_hub, pyarrow, zstandard; D and F are rebuilt offline from the dedicated parts
+for s in I_mswe I_swebench_repl I_openhands; do python -I scripts/expanded/collect_$s.py; done
+python -I scripts/expanded/collect_D_epoch.py --from-dedicated; python -I scripts/expanded/collect_F_osworld.py --from-dedicated
+python -I scripts/expanded/build_expanded.py      # also runs check_duplicates.py and writes corrections_applied.csv
+./run_R.sh R/13_expanded_fit.R 64; ./run_R.sh R/14_expanded_report.R 24; ./run_R.sh R/15_expanded_compare.R; ./run_R.sh R/16_expanded_generalist_slope.R
+./run_R.sh R/21_expanded_domain_slopes.R; ./run_R.sh R/17_ruan_pca_simulated.R 500
+./run_R.sh R/18_expanded_holdout.R 60; ./run_R.sh R/19_expanded_holdout_hal_subset.R; ./run_R.sh R/20_expanded_holdout_curve.R 80
+python scripts/make_benchmark_difficulty_figure.py --expanded; python scripts/make_scaffold_ability_figure.py [--by-domain]
+python scripts/make_domain_slope_figures.py; python scripts/make_ruan_pca_figure.py; python -I scripts/make_holdout_curve_figure.py expanded
 ```
 * **Fitted models.** All are saved as `.Rds` under `fits/`: 64 candidates, 240 cell-holdout refits (main + 3 judge variants), 60 task-holdout refits, 420 holdout-curve refits, the runtime and extension fits. `run_pf2.sh` reruns everything after Part 1 selection. The folder is gitignored because of its size, and the scripts regenerate it.
 * **Determinism.** Seeds are fixed (cell-holdout seeds 1–60, task-holdout seeds 1001–1060, holdout-curve seeds 1–60 and 3001–3360, noise floor 4242, DHARMa 42, CV 1).

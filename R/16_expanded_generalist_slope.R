@@ -22,7 +22,7 @@ cat("singular:", isSingular(m1), " conv msgs:", paste(m1@optinfo$conv$lme4$messa
 
 a <- anova(m0, m1)
 print(a)
-lrt <- data.frame(model = c("c023", "c023 + release_years_z:generalist"), AIC = AIC(m0, m1)$AIC, BIC = BIC(m0, m1)$BIC,
+lrt <- data.frame(model = { s <- readLines(file.path(EXP_DIR, "selected_formula.txt"))[1]; c(s, paste(s, "+ release_years_z:generalist")) }, AIC = AIC(m0, m1)$AIC, BIC = BIC(m0, m1)$BIC,
                   logLik = c(logLik(m0), logLik(m1)), chisq = c(NA, a$Chisq[2]), df = c(NA, a$Df[2]), p = c(NA, a$`Pr(>Chisq)`[2]))
 fwrite(lrt, file.path(out, "lrt.csv"))
 
