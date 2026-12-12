@@ -467,6 +467,16 @@ No holdout / interpolation (Part 2) is run on the expanded data. (Superseded 202
   tokens / latency / steps); report in `data/expanded/duplicate_check.csv`. True duplicates go in `build_expanded.DUPLICATES`
   and are excluded as "duplicate of <run_key>". First run: no identity overlaps; 42 content flags, all with differing per-task
   traces (separate runs at floor / ceiling accuracy), so none excluded.
+  An independent check (chance-corrected agreement, Cohen's κ on shared tasks, all pairs with ≥ 20 shared tasks) found the same:
+  every κ ≈ 1 pair is a floor or ceiling pair (e.g. 1 / 65 SciCode tasks solved, 38 / 39 CORE v1.1 tasks solved), never a same-model pair with interior accuracy.
+* **Final fit set:** 401 runs, **96,711 attempts** (73,277 run × task rows), 62 models, 44 scaffolds, 17 benchmarks, 2,629 tasks
+  (dedicated only: 357 runs, 75,833 attempts; HAL paper only: 174 runs, 21,333 attempts).
+* **Analysis plan (written before any all-sources fit; no design change).** The whole expanded pipeline is rerun unchanged with
+  `EXP_VARIANT=""` and written to `results/expanded/` and `fits/expanded/`. That covers R/13 (64-candidate selection, PF-3 rule;
+  the selected formula may differ from the dedicated `c023`, and all downstream steps use whatever is selected), R/14, R/15
+  (comparison with Part 1 `c028`), R/16, R/21 (domain slopes), R/17 (Ruan PCA), R/18 (cell holdout, seeds 1–60), R/19 and
+  R/20 (the full holdout-fraction curve: same grid, reps and seeds; held-out counts are round(fraction × the new cell count)).
+  The dedicated-only results stay in `results/expanded_dedicated/` (REPORT §6) and are compared with these in REPORT §7.
 
 ## Added analysis (2026-12-11, requested): Ruan et al. PCA on a GLMER-simulated, noiseless agent-eval matrix (REPORT §6.3)
 **Request.** Use the fitted GLMER to simulate a noiseless agent-eval dataset. Then apply the PCA of Ruan, Maddison and Hashimoto
