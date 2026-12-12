@@ -629,3 +629,7 @@ outputs in `results/expanded/part2_curve/`, fits in `fits/expanded/holdout_curve
 * *Outcome.* PC1 69.4 %, PC1–3 94.2 %. This lies inside the null's range (91.1 [81.6–96.4]), because imputation and the 8 columns make even a permuted matrix low rank.
   The complete-case block is above the null at PC1 only.
 * *Figures.* `scripts/make_ruan_pca_bar_figures.py` makes a per-PC share bar plot (as in Ruan) for every Ruan-style PCA: E4, R/17 part1 / expanded_dedicated / expanded (posterior draws) and method 07's external scores.
+* *Follow-up (requested): Ruan-style held-out validation, R/23 (REPORT E4b).* Ruan put the PC shares in context with prediction, not with a null, so the HAL PCs are tested on held-out expanded data.
+  Test 1, new benchmark: the sigmoid on PC1, leave one model out and a backtest. The HAL PC1 is also computed without SWE-bench Verified Mini, a subset of the target.
+  Test 2, new models: PC-1 reconstruction of each held-out cell. Outcome: HAL PC1 predicts SWE-bench Verified for 7 models (3.7 pp, better than the external PCs' 14.2), but for 3 new models it is no better than the benchmark mean (10.5 vs 10.7).
+  Both tests are too small to settle the question.

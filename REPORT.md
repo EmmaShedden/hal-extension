@@ -530,7 +530,7 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 ![Principal-component shares, empirical HAL matrix](results/ruan_pca/figures/pc_shares_hal_empirical.png)
 
 * **The raw HAL matrix gives 94 % at 3 PCs (PC1 69 %).** That is a little below Ruan's 97 / 80. The primary value matches the empirical row of §6.3.
-* **This matrix cannot tell low dimensionality from its own construction.** The permutation null is almost as concentrated: 91 % at 3 PCs, with PC1 67 %.
+* **This matrix cannot tell low dimensionality from its own construction.** The permutation null (our addition; Ruan did not use one, see E4b) is almost as concentrated: 91 % at 3 PCs, with PC1 67 %.
   * The observed value sits inside the null's 95 % range at every PC.
   * Two features of the matrix produce this, not agent ability:
     * Imputation: a third of the cells are filled from the first principal component, so even a permuted matrix becomes nearly rank 1.
@@ -542,6 +542,66 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
   * So the HAL agent data, read raw, gives a similar headline share. It is too small and too incomplete to show that the share reflects structure in the data.
 * **Loadings.** PC1 has the same sign on every benchmark, weighted by each column's spread: SWE-bench Verified Mini 0.55, TAU 0.49, CORE 0.41; SciCode, near the floor, 0.09.
   PC2 contrasts GAIA and USACO (−0.57, −0.61) with TAU, SWE-bench and CORE-Bench (+0.24 to +0.38).
+
+### E4b. Do the HAL matrix's PCs predict held-out results? (Ruan-style validation with the expanded data; added on request)
+Ruan et al. put their PC shares in context by showing that the PCs predict held-out results. They did not use a null baseline; the permutation null in E4 is our own addition.
+`R/23_ruan_pca_heldout.R` (seconds) applies that validation to the E4 PCs, with held-out results taken from the expanded dataset (§7). Outputs: `results/ruan_pca/hal_empirical/heldout_*.csv`.
+The expanded data supports only two small tests:
+* **Test 1, a new benchmark for the same models.** SWE-bench Verified is the only benchmark outside the HAL 8 with ≥ 5 of the 15 models (7 of them). Terminal-Bench 2.0 has 3, OSWorld-Verified and CORE v1.1 have 1 each.
+  * Target: the model's accuracy pooled over its expanded runs. Its runs come from source C (vendor submissions) or I (replication harnesses).
+  * Fit: Ruan's sigmoid on PC1 (method 07's rule for 5–9 cells), evaluated two ways: leave one model out, and Ruan's backtest (train on the 4 older models, predict the 3 newest).
+  * **SWE-bench Verified Mini is a 50-task subset of the target**, so the HAL PC1 is also recomputed without that column (PC1 share 66.2 %).
+* **Test 2, new models on the HAL benchmarks.** Claude Sonnet 4.5 and Haiku 4.5 (5 HAL benchmarks each, HAL leaderboard runs after the paper) and Claude 3.5 Sonnet (new) (2, other sources).
+  * Each cell is held out in turn and predicted by Ruan's PC-1 reconstruction from the model's other HAL cells (12 predictions).
+
+| Test 1: SWE-bench Verified, 7 models (MAE pp, r) | Leave one model out | Backtest, 3 newest |
+|---|---|---|
+| HAL PC1 (E4) | 5.6, 0.91 | 11.3 |
+| **HAL PC1 without SWE-bench Verified Mini** | **3.7, 0.98** | **4.8** |
+| External non-agentic PC1 (method 07, Ruan's setting) | 14.2, 0.62 | 11.8 |
+| ECI | 14.9, 0.62 | 13.8 |
+| Release date | 19.0 | 22.4 |
+| Training mean (no capability) | 18.3 | 24.8 |
+
+| Test 2: 3 new models × their HAL benchmarks, 12 predictions | MAE pp | r |
+|---|---|---|
+| HAL PC-1 reconstruction (Ruan imputation) | 10.5 | 0.76 |
+| Benchmark mean of the 15 models | 10.7 | 0.85 |
+| Additive (benchmark mean + model offset) | 12.0 | 0.67 |
+
+* **This does not show that the HAL PCs fail to predict. The data cannot settle the question either way.**
+  * Test 1: PC1 of the agent matrix predicts the 7 models' SWE-bench Verified accuracy better than any other predictor tried, with or without the overlapping column.
+    That includes the non-agentic PCs Ruan used (3.7 vs 14.2 pp). The best-run target gives the same order (5.4 vs 12.7).
+  * Test 2: the PC-1 reconstruction is no better than the benchmark mean for new models (10.5 vs 10.7 pp).
+* **Why neither test is conclusive.**
+  * Each test has 7 or 12 predictions and only 3–7 models.
+  * In Test 1, the three strongest models' SWE-bench runs come from vendor submissions (source C), and most weaker models' from older replication harnesses (I). So harness and ability are partly confounded.
+  * In Test 2, two of the three models are from one family, and the new rows rest on 1–4 observed cells.
+  * By comparison, Ruan validated on dozens of models per target.
+* **Where the data falls short.** A Ruan-style validation of the HAL PCs would need many more models evaluated on both the HAL benchmarks and new ones.
+  In the expanded data, only 9 of the 15 HAL models appear on any new benchmark, and only 3 new models on ≥ 2 HAL benchmarks.
+
+**PC shares of every Ruan-style PCA in the repo** (Ruan preprocessing; median [95 % range] over draws where there are draws; `results/ruan_pca/summary_pc_shares.csv`)
+
+| Matrix                                 | Size    | PC1              | PC1–2            | PC1–3            |
+|:---------------------------------------|:--------|:-----------------|:-----------------|:-----------------|
+| HAL data, empirical (E4)               | 15 × 8  | 69.4             | 86.4             | 94.2             |
+| HAL data, empirical, best run per cell | 15 × 8  | 73.6             | 86.2             | 94.0             |
+| HAL data, empirical, null              | 15 × 8  | 66.6 [42.1–87.8] | 81.7 [65.6–93.1] | 91.1 [81.6–96.4] |
+| HAL data, GLMER c028, plug-in          | 15 × 8  | 85.1             | 94.0             | 97.3             |
+| HAL data, GLMER c028, posterior draws  | 15 × 8  | 73.0 [56.9–83.9] | 85.8 [76.7–91.4] | 91.8 [85.5–95.3] |
+| HAL data, GLMER c028, noisy            | 15 × 8  | 57.8 [42.3–72.0] | 75.1 [64.3–84.0] | 85.2 [78.0–91.2] |
+| HAL data, GLMER c028, null             | 15 × 8  | 33.3 [27.2–43.4] | 57.5 [50.1–66.1] | 74.9 [68.0–81.6] |
+| Expanded, dedicated, plug-in           | 52 × 16 | 95.7             | 98.3             | 99.6             |
+| Expanded, dedicated, posterior draws   | 52 × 16 | 90.3 [82.5–94.0] | 94.8 [93.1–96.1] | 96.4 [94.6–97.4] |
+| Expanded, dedicated, noisy             | 52 × 16 | 81.5 [72.9–86.9] | 86.8 [81.9–90.2] | 89.3 [85.2–92.2] |
+| Expanded, dedicated, null              | 52 × 16 | 17.7 [15.6–21.0] | 32.7 [29.9–36.4] | 45.6 [42.7–48.9] |
+| Expanded, all sources, plug-in         | 62 × 17 | 95.5             | 98.7             | 99.7             |
+| Expanded, all sources, posterior draws | 62 × 17 | 92.3 [85.9–95.3] | 96.2 [95.1–97.5] | 97.7 [96.8–98.3] |
+| Expanded, all sources, noisy           | 62 × 17 | 83.9 [76.5–88.4] | 88.4 [85.0–91.6] | 90.6 [87.6–93.3] |
+| Expanded, all sources, null            | 62 × 17 | 16.7 [15.2–19.0] | 30.0 [27.9–32.8] | 41.3 [38.8–44.0] |
+| External non-agentic (method 07)       | 15 × 7  | 75.2             | 89.7             | 97.4             |
+| Ruan et al., base LMs × 8 LM benchmarks | 77 × 8 | ≈ 80 | | ≈ 97 |
 
 ## 6. Expanded dataset (dedicated sources only)
 
@@ -1070,7 +1130,7 @@ python -I scripts/extract_call_timing.py --merge data/raw/call_timing_all data/p
 ./run_R.sh R/11_ap_interactions.R full; for k in cell task summary; do ./run_R.sh R/11_ap_interactions.R $k 46; done   # E1b
 ./run_R.sh R/08_judge_refit.R              # E3 (then 04_holdout.R with judge_* variants)
 ./run_R.sh R/09_latent_factors.R; python scripts/make_report_tables.py
-./run_R.sh R/22_ruan_pca_empirical.R; python -I scripts/make_ruan_pca_bar_figures.py   # E4 and the PC-share bar plots (after R/17)
+./run_R.sh R/22_ruan_pca_empirical.R; ./run_R.sh R/23_ruan_pca_heldout.R; python -I scripts/make_ruan_pca_bar_figures.py   # E4, E4b and the PC-share bar plots (after R/17)
 # Expanded dataset (section 6); collectors read untrusted downloads with python -I, each source in its own data/expanded/raw/<dir>
 python -I scripts/expanded/extract_hal_section_a.py data/expanded/raw/a_zips.txt data/expanded/raw/A_hal data/expanded/raw/A_tmp 8
 for s in B_tbench C_swebench D_epoch E_tau2 F_osworld G_mlebench H_misc; do python -I scripts/expanded/collect_$s.py; done   # see each script's docstring for its download step

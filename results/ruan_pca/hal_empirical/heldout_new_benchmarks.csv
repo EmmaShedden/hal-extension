@@ -1,0 +1,25 @@
+predictor,benchmark,target,scheme,n_models,n_pred,mae_pp,r
+"HAL PC1 (agent matrix, R/22)",SWE-bench Verified,acc,leave one model out,7,7,5.64670335224848,0.906949566820552
+HAL PC1 without SWE-bench Verified Mini,SWE-bench Verified,acc,leave one model out,7,7,3.69948233632761,0.977549387388916
+"External PC1 (non-agentic, method 07)",SWE-bench Verified,acc,leave one model out,7,7,14.2415464699324,0.621391390162508
+ECI (method 07),SWE-bench Verified,acc,leave one model out,7,7,14.867951947415,0.624436689515576
+Release date,SWE-bench Verified,acc,leave one model out,7,7,18.9681783234252,-0.170653884485073
+Training mean (no capability),SWE-bench Verified,acc,leave one model out,7,7,18.2634920634921,
+"HAL PC1 (agent matrix, R/22)",SWE-bench Verified,acc,backtest: 3 newest held out,7,3,11.3391308188762,0.991620567551744
+HAL PC1 without SWE-bench Verified Mini,SWE-bench Verified,acc,backtest: 3 newest held out,7,3,4.82505217049321,0.997898982123999
+"External PC1 (non-agentic, method 07)",SWE-bench Verified,acc,backtest: 3 newest held out,7,3,11.8008006007875,0.649962213267639
+ECI (method 07),SWE-bench Verified,acc,backtest: 3 newest held out,7,3,13.8194318776883,0.664749109141185
+Release date,SWE-bench Verified,acc,backtest: 3 newest held out,7,3,22.4045599811619,-0.499593913517771
+Training mean (no capability),SWE-bench Verified,acc,backtest: 3 newest held out,7,3,24.7555555555556,
+"HAL PC1 (agent matrix, R/22)",SWE-bench Verified,best,leave one model out,7,7,7.78833996653657,0.752363541738519
+HAL PC1 without SWE-bench Verified Mini,SWE-bench Verified,best,leave one model out,7,7,5.37864563263646,0.881403146096988
+"External PC1 (non-agentic, method 07)",SWE-bench Verified,best,leave one model out,7,7,12.7135423765597,0.355942355291342
+ECI (method 07),SWE-bench Verified,best,leave one model out,7,7,11.2358528781936,0.435678820516722
+Release date,SWE-bench Verified,best,leave one model out,7,7,15.7754023921706,-0.794769130766604
+Training mean (no capability),SWE-bench Verified,best,leave one model out,7,7,13.2476190476191,
+"HAL PC1 (agent matrix, R/22)",SWE-bench Verified,best,backtest: 3 newest held out,7,3,14.8761583610861,0.986733545233981
+HAL PC1 without SWE-bench Verified Mini,SWE-bench Verified,best,backtest: 3 newest held out,7,3,10.9607356641036,0.994441515029542
+"External PC1 (non-agentic, method 07)",SWE-bench Verified,best,backtest: 3 newest held out,7,3,18.0561673072993,0.730515786063113
+ECI (method 07),SWE-bench Verified,best,backtest: 3 newest held out,7,3,17.2578285582525,0.713227301901509
+Release date,SWE-bench Verified,best,backtest: 3 newest held out,7,3,17.6431612568024,-0.466378496318421
+Training mean (no capability),SWE-bench Verified,best,backtest: 3 newest held out,7,3,21.3,

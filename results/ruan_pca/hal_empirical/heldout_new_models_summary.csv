@@ -1,0 +1,4 @@
+predictor,n_pred,mae_pp,r
+HAL PC1 reconstruction (Ruan imputation),12,10.5,0.76
+Benchmark mean of the 15,12,10.7,0.85
+Additive (benchmark mean + model offset),12,12,0.67
