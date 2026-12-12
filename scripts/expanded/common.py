@@ -42,3 +42,26 @@ def norm_model(s):
     s = s.replace("-preview", "")
     s = re.sub(r"^claude-(\d)-(\d)-(sonnet|opus|haiku)", r"claude-\3-\1-\2", s)
     return s
+
+
+def reuse_dedicated_part(name, section_prefix):
+    """Offline cache for collectors whose sources are slow network range reads (D: 2 GB Inspect zips, F: 1-9 GB OSWorld
+    zips). For the all-sources variant, copy data/expanded_dedicated/parts/<name>.csv.gz (built by the same collector from
+    the same runs) and re-key source_url by run_id to the current runs.csv. The per-task content is unchanged: the rows of
+    these sections are identical in both runs.csv files apart from section D's source_url
+    (https://epoch.ai/data/benchmarks.csv -> https://epoch.ai/benchmarks/swe-bench-verified). Used by `--from-dedicated`."""
+    assert VARIANT == "", "only meaningful for the all-sources variant"
+    url = {}
+    for r in runs():
+        if r["section"].startswith(section_prefix):
+            assert url.setdefault(r["run_id"], r["source_url"]) == r["source_url"], r["run_id"]
+    src = P("data", "expanded_dedicated", "parts", f"{name}.csv.gz")
+    with gzip.open(src, "rt", newline="") as f:
+        rows = list(csv.DictReader(f))
+    ids = {r["run_id"] for r in rows}
+    assert ids == set(url), (sorted(ids ^ set(url))[:5])
+    changed = sum(r["source_url"] != url[r["run_id"]] for r in rows)
+    for r in rows:
+        r["source_url"] = url[r["run_id"]]
+    print(f"{name}: reused {src} ({len(ids)} runs); source_url re-keyed on {changed} rows")
+    write_part(name, rows)
