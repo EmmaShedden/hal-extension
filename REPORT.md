@@ -519,11 +519,11 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 | Ruan et al., base LMs × 8 LM benchmarks | ≈ 80 | | ≈ 97 |
 | **Pooled accuracy, Ruan-imputed (primary)** | **69.4** | 86.4 | **94.2** |
 | Leave one model out (range over the 15) | 65.6–75.9 | | 93.5–95.9 |
-| Best run per cell (leaderboard-style), Ruan-imputed | 73.6 | 86.3 | 94.0 |
+| Best run per cell (leaderboard-style), Ruan-imputed | 73.6 | 86.2 | 94.0 |
 | Standardised columns (correlation PCA) | 69.4 | 83.1 | 90.2 |
 | Complete-case models only (7 × 8, no imputation) | 54.5 | 84.5 | 93.5 |
-| Column-permutation null, Ruan-imputed (median [95 %], 500 draws) | 66.6 [42.1–87.8] | | 91.1 [81.6–96.4] |
-| Column-permutation null, complete-case (7 × 8) | 45.4 [35.1–62.0] | | 89.2 [82.3–95.0] |
+| Column-permutation null, Ruan-imputed (median [95 %], 500 draws) | 66.6 [42.1–87.8] | 81.7 | 91.1 [81.6–96.4] |
+| Column-permutation null, complete-case (7 × 8) | 45.4 [35.1–62.0] | 74.0 | 89.2 [82.3–95.0] |
 | *For comparison:* GLMER `c028` posterior draws, same 15 × 8 (§6.3) | 73.0 | | 91.8 |
 | *For comparison:* method 07's external non-agentic benchmarks, 15 models × 7 | 75.2 | 89.7 | 97.4 |
 
