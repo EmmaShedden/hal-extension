@@ -507,15 +507,15 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
   - The two judges agree with the manual review only partly: 20 tasks flagged by both, 39 by either, 25 by the manual review.
   - Outputs: `results/ext3_judge/`, `results/part2/judge_*`.
 
-## 6. Expanded Dataset
+## 6. Expanded dataset (dedicated sources only)
 
 **Question.** Does the Part 1 model still describe agent performance when the HAL paper data is pooled with every other
 public source of per-task agent results on overlapping benchmarks, models and scaffolds? And how much does the fit change?
 Design: DESIGN.md "Expanded dataset", logged before the expanded fits were seen. The Part 2 cell holdout was added later on request (§6.4).
 
-**Data.** `expanded_dataset/runs.csv` lists 236 runs from 8 source groups. Per-task data was collected following
-`expanded_dataset/tasks_generation_instructions.md`, with one collector per source in `scripts/expanded/`.
-`scripts/expanded/build_expanded.py` merges them with the original HAL paper runs into `data/expanded/tasks.csv.gz`, in the instructions' schema.
+**Data.** `expanded_dataset/dedicated_sources/runs.csv` lists 236 runs from 8 source groups. Per-task data was collected following
+`expanded_dataset/dedicated_sources/tasks_generation_instructions.md`, with one collector per source in `scripts/expanded/`.
+`scripts/expanded/build_expanded.py` merges them with the original HAL paper runs into `data/expanded_dedicated/tasks.csv.gz`, in the instructions' schema.
 
 | Source | Listed | Collected | In fit | Benchmarks | Collected headline vs published |
 |---|---|---|---|---|---|
@@ -565,7 +565,7 @@ cbind(k, n - k) ~ provider + reasoning_model + release_years_z + effort + genera
   * `c028`, ΔAIC +1.5. Its `scaffold:benchmark` SD is 2e-4, so it is the same fit plus a parameter.
   * `c030`, +2.0, adds a zero `model:effort`.
   * The best candidate without domain slopes is +9.7; the best with a log release date is +21.
-* Files: `results/expanded/candidate_metrics.csv`, `results/expanded/part1/`.
+* Files: `results/expanded_dedicated/candidate_metrics.csv`, `results/expanded_dedicated/part1/`.
 
 **Quality of fit** (in sample; attempts expanded to Bernoulli outcomes)
 
@@ -630,11 +630,11 @@ Release-date slopes, converted to logits per year (Part 1 values in brackets):
   * easiest: τ² telecom +3.0, CORE v1.1 +2.6, GAIA +1.8.
   * SWE-bench Verified Mini comes out *harder* than full Verified (−0.3 vs +0.6), although its 50 tasks share their difficulty terms with the full set. The gap is a harness or source effect (HAL's SWE-bench runs against the SWE-bench leaderboard and Epoch). The benchmark fixed effect absorbs it, because neither the Part 1 formula nor `c023` has a source term.
 
-![Estimated benchmark difficulty, expanded dataset](results/expanded/figures/benchmark_difficulty.png)
+![Estimated benchmark difficulty, expanded dataset](results/expanded_dedicated/figures/benchmark_difficulty.png)
 
 ### 2. Part 2: increasing the dataset
 
-`R/15_expanded_compare.R` compares the Part 1 model (`c028` on 174 runs) with the expanded selected model (`c023`). It also refits `c028`'s own formula on the expanded data (`expanded_c028`), a like-for-like check that gives the same answers to two decimals. Outputs: `results/expanded/compare/`.
+`R/15_expanded_compare.R` compares the Part 1 model (`c028` on 174 runs) with the expanded selected model (`c023`). It also refits `c028`'s own formula on the expanded data (`expanded_c028`), a like-for-like check that gives the same answers to two decimals. Outputs: `results/expanded_dedicated/compare/`.
 
 **What stays the same**
 
@@ -732,7 +732,7 @@ parallel question about agent benchmarks; they do not replicate a number Ruan re
 
 ### 4. Part 2 cell holdout on the expanded data (added on request; design in DESIGN.md)
 
-`R/18_expanded_holdout.R`; outputs in `results/expanded/part2/`. The procedure is Part 2's (§4) with the expanded selected model `c023`:
+`R/18_expanded_holdout.R`; outputs in `results/expanded_dedicated/part2/`. The procedure is Part 2's (§4) with the expanded selected model `c023`:
 * cells = model × scaffold × benchmark × effort, **345 cells** (357 runs);
 * 10 / 25 / 50 % of cells held out, 20 repetitions each, seeds 1–60. The formula is refit unchanged on the rest, and held-out levels contribute 0;
 * the same baselines as Part 2, plus Part 2c's same-model × same-benchmark mean (the additive model is the fallback) and the grand mean;
