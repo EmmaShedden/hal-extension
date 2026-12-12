@@ -507,6 +507,42 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
   - The two judges agree with the manual review only partly: 20 tasks flagged by both, 39 by either, 25 by the manual review.
   - Outputs: `results/ext3_judge/`, `results/part2/judge_*`.
 
+### E4. Ruan et al. PCA of the empirical HAL data, no GLMER (added on request)
+* **Question.** Without any model, how low-dimensional is the HAL paper's model × benchmark accuracy matrix? This is §6.3's question, asked of the raw data. The method follows Ruan et al. (2024, *Observational Scaling Laws*).
+* **Matrix.** 15 models × 8 benchmarks (the Part 1 data). Each cell is the model's accuracy on that benchmark: successes ÷ attempts, pooled over the cell's runs, scaffolds and efforts.
+  * 80 of the 120 cells (66.7 %) are observed. Seven models have all 8 benchmarks; five have 1–2.
+  * Missing cells are filled with Ruan's `pca_impute` (copied from `R/17`).
+* **PCA.** As in Ruan: centred, unscaled. `R/22_ruan_pca_empirical.R` runs in seconds; outputs are in `results/ruan_pca/hal_empirical/`.
+
+| Matrix (PC shares in %) | PC1 | PC1–2 | PC1–3 |
+|---|---|---|---|
+| Ruan et al., base LMs × 8 LM benchmarks | ≈ 80 | | ≈ 97 |
+| **Pooled accuracy, Ruan-imputed (primary)** | **69.4** | 86.4 | **94.2** |
+| Leave one model out (range over the 15) | 65.6–75.9 | | 93.5–95.9 |
+| Best run per cell (leaderboard-style), Ruan-imputed | 73.6 | 86.3 | 94.0 |
+| Standardised columns (correlation PCA) | 69.4 | 83.1 | 90.2 |
+| Complete-case models only (7 × 8, no imputation) | 54.5 | 84.5 | 93.5 |
+| Column-permutation null, Ruan-imputed (median [95 %], 500 draws) | 66.6 [42.1–87.8] | | 91.1 [81.6–96.4] |
+| Column-permutation null, complete-case (7 × 8) | 45.4 [35.1–62.0] | | 89.2 [82.3–95.0] |
+| *For comparison:* GLMER `c028` posterior draws, same 15 × 8 (§6.3) | 73.0 | | 91.8 |
+| *For comparison:* method 07's external non-agentic benchmarks, 15 models × 7 | 75.2 | 89.7 | 97.4 |
+
+![Principal-component shares, empirical HAL matrix](results/ruan_pca/figures/pc_shares_hal_empirical.png)
+
+* **The raw HAL matrix gives 94 % at 3 PCs (PC1 69 %).** That is a little below Ruan's 97 / 80. The primary value matches the empirical row of §6.3.
+* **This matrix cannot tell low dimensionality from its own construction.** The permutation null is almost as concentrated: 91 % at 3 PCs, with PC1 67 %.
+  * The observed value sits inside the null's 95 % range at every PC.
+  * Two features of the matrix produce this, not agent ability:
+    * Imputation: a third of the cells are filled from the first principal component, so even a permuted matrix becomes nearly rank 1.
+    * Size: with 8 columns, 3 PCs already cover 3/8 of the dimensions.
+  * On the complete 7 × 8 block, which has no imputation, the model is clearly above the null at PC1 (54.5 vs 45.4 [35–62]). It is not above the null at 3 PCs (93.5 vs 89.2 [82–95]).
+* **Model-based comparisons.**
+  * The GLMER-simulated matrix of §6.3 has a much lower null (75 % at 3 PCs), because its cells are complete rather than imputed.
+  * PC1 of the external non-agentic benchmarks (method 07) reproduces Ruan's numbers on these same models.
+  * So the HAL agent data, read raw, gives a similar headline share. It is too small and too incomplete to show that the share reflects structure in the data.
+* **Loadings.** PC1 has the same sign on every benchmark, weighted by each column's spread: SWE-bench Verified Mini 0.55, TAU 0.49, CORE 0.41; SciCode, near the floor, 0.09.
+  PC2 contrasts GAIA and USACO (−0.57, −0.61) with TAU, SWE-bench and CORE-Bench (+0.24 to +0.38).
+
 ## 6. Expanded dataset (dedicated sources only)
 
 > **Archived (2026-12-12).** This section is the expanded analysis on the *dedicated* source list only
@@ -717,6 +753,10 @@ parallel question about agent benchmarks; they do not replicate a number Ruan re
 | Posterior draws, scaffold effects integrated instead of 0 | 90.7 | 96.5 | 73.0 | 91.8 |
 
 ![Variance explained by the top PCs](results/ruan_pca/figures/top_pcs.png)
+
+Per-PC shares as bar plots (as in Ruan et al.), with the permutation null in grey: `results/ruan_pca/figures/pc_shares_{part1,expanded_dedicated}.png`. All Ruan-style PCAs in the repo are side by side in `pc_shares_all.png`; these include §E4 and method 07.
+
+![Principal-component shares, all Ruan-style PCAs](results/ruan_pca/figures/pc_shares_all.png)
 
 * **Headline.** On the expanded fit, the noiseless simulated matrix has PC1–3 = **96.4 %** (PC1 90 %). That is in line with Ruan's 97 %, with a larger PC1.
   * One simulated run per cell lowers this to 89 %. Per-run noise therefore accounts for about 7 pp of unexplained variance at 3 PCs, and about 9 pp at PC1.
@@ -945,6 +985,8 @@ The method is §6.3's, unchanged, on 62 models × 17 benchmarks. Only 18.7 % of 
 
 ![Variance explained by the top PCs](results/ruan_pca/figures/top_pcs.png)
 
+![Principal-component shares, all sources](results/ruan_pca/figures/pc_shares_expanded.png)
+
 * **The noiseless matrix is slightly more low-dimensional than in §6**: 97.7 % at 3 PCs, which matches Ruan's ≈ 97 %. PC1 is 92 %, against Ruan's ≈ 80 %.
   This follows from the fit: the model × benchmark interaction, the only model-specific structure beyond the shared time trend, shrank (SD 0.32 → 0.26), and the time trend spans more models.
 * **Per-run noise.** It still costs about 7 pp at 3 PCs (90.6 % noisy).
@@ -1028,6 +1070,7 @@ python -I scripts/extract_call_timing.py --merge data/raw/call_timing_all data/p
 ./run_R.sh R/11_ap_interactions.R full; for k in cell task summary; do ./run_R.sh R/11_ap_interactions.R $k 46; done   # E1b
 ./run_R.sh R/08_judge_refit.R              # E3 (then 04_holdout.R with judge_* variants)
 ./run_R.sh R/09_latent_factors.R; python scripts/make_report_tables.py
+./run_R.sh R/22_ruan_pca_empirical.R; python -I scripts/make_ruan_pca_bar_figures.py   # E4 and the PC-share bar plots (after R/17)
 # Expanded dataset (section 6); collectors read untrusted downloads with python -I, each source in its own data/expanded/raw/<dir>
 python -I scripts/expanded/extract_hal_section_a.py data/expanded/raw/a_zips.txt data/expanded/raw/A_hal data/expanded/raw/A_tmp 8
 for s in B_tbench C_swebench D_epoch E_tau2 F_osworld G_mlebench H_misc; do python -I scripts/expanded/collect_$s.py; done   # see each script's docstring for its download step

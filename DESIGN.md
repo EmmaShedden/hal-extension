@@ -618,3 +618,14 @@ outputs in `results/expanded/part2_curve/`, fits in `fits/expanded/holdout_curve
   It found one post-processing bug: the Welch interval needs ≥ 2 splits, which only the test hit. It was fixed with a guard. The reused split reproduced R/18 exactly (4e-14 pp).
   The test's results were seen: 90 % refit 20.4 pp, against the benchmark mean 13.6 pp; noise floor 4.44 pp overall and 4.73 on HAL runs; σ̂_run = 0.399; 19 replicate pairs in 8 cells.
   Nothing in the design was changed. The full run refits those seeds.
+
+## Added analysis (2026-12-12, requested): Ruan et al. PCA of the empirical HAL data, no GLMER (REPORT E4)
+* *Why.* `R/17` gives the empirical observed-cell PCA only as one row of the simulated-matrix table, so the request was for a standalone, lightweight analysis.
+* *Matrix.* Part 1 data (paper split, AssistantBench excluded): 15 models × 8 benchmarks; cell = successes ÷ attempts pooled over runs, scaffolds and efforts.
+  Missing cells get `pca_impute` (Ruan); PCA centred and unscaled. Sensitivities: best run per cell; standardised columns; complete-case models (no imputation); leave one model out.
+  A row bootstrap was tried first and dropped, because duplicated rows inflate the top PCs (median 97.5 % against the point estimate of 94.2 %).
+* *Null.* Observed values are permuted within each column before imputation (500 draws). This is the analogue of R/17's null, which permutes complete simulated columns.
+  On the complete-case block the null permutes the columns directly.
+* *Outcome.* PC1 69.4 %, PC1–3 94.2 %. This lies inside the null's range (91.1 [81.6–96.4]), because imputation and the 8 columns make even a permuted matrix low rank.
+  The complete-case block is above the null at PC1 only.
+* *Figures.* `scripts/make_ruan_pca_bar_figures.py` makes a per-PC share bar plot (as in Ruan) for every Ruan-style PCA: E4, R/17 part1 / expanded_dedicated / expanded (posterior draws) and method 07's external scores.
