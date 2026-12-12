@@ -482,6 +482,9 @@ No holdout / interpolation (Part 2) is run on the expanded data. (Superseded 202
   > 10,000 with the new provider levels). And `REUSE_LRT=1` re-reads the LRT tables already written by the crashed run. An integer overflow in `R/metrics.R: auc`
   (n1 × n0 > 2³¹ at 96,711 attempts) gave NA, fixed with doubles; dedicated and HAL inputs are below the limit, so earlier AUCs are unaffected.
   Results are in REPORT §7.1–7.3: provider LRT p = 0.007 (dedicated 0.54), model × benchmark p = 0.057, coding slope 3.16 logits per year (3.90), and PCA PC1–3 97.7 %.
+* *Outcome, cell holdout (R/18, R/19; recorded after the run).* 389 cells / 401 runs; 60/60 refits converged with default `CTRL`; 0 / 3 / 9 singular; redraws 0 / 3 / 15.
+  Refit run MAE 7.32 / 7.98 / 8.68 pp (dedicated 6.89 / 7.31 / 8.53), against additive 9.91 / 10.21 / 10.92 (9.21 / 9.42 / 10.22). On the HAL runs: 6.49 / 6.86 / 7.86
+  against Part 2's 7.10 / 7.07 / 8.36 (differences −0.61 / −0.21 / −0.50, all CIs contain 0). REPORT §7.4.
 
 ## Added analysis (2026-12-11, requested): Ruan et al. PCA on a GLMER-simulated, noiseless agent-eval matrix (REPORT §6.3)
 **Request.** Use the fitted GLMER to simulate a noiseless agent-eval dataset. Then apply the PCA of Ruan, Maddison and Hashimoto

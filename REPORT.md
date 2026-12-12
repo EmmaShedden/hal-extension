@@ -952,7 +952,38 @@ The method is §6.3's, unchanged, on 62 models × 17 benchmarks. Only 18.7 % of 
 
 ### 7.4 Part 2 cell holdout (`R/18`, `R/19`)
 
-*Pending: running (seeds 1–60, as §6.4).*
+The design is §6.4's, unchanged (formula `c023`; 10 / 25 / 50 % of cells; 20 repetitions each; seeds 1–60), now on **389 cells / 401 runs**.
+* All 60 refits converged with the default optimizer.
+* 0 / 3 / 9 refits are singular.
+* Coverage redraws: 0 / 3 / 15 in total over the 20 splits.
+
+**Averages over the 20 repetitions** (refit run MAE ± SD across repetitions; §6.4 values in brackets)
+
+| Held out | Refit run MAE (pp) | Full-model | Benchmark mean | Additive | Model × benchmark mean | Refit AUC |
+|---|---|---|---|---|---|---|
+| 10 % (39 cells, 40 runs) | **7.32** ± 1.18 [6.89] | 0.91 | 14.02 [11.36] | 9.91 [9.21] | 10.65 [10.03] | 0.896 [0.900] |
+| 25 % (97 cells, 100 runs) | **7.98** ± 0.74 [7.31] | 1.00 | 13.28 [11.29] | 10.21 [9.42] | 11.12 [10.16] | 0.893 [0.896] |
+| 50 % (194 cells, 200 runs) | **8.68** ± 0.69 [8.53] | 0.97 | 13.48 [11.78] | 10.92 [10.22] | 11.41 [10.79] | 0.884 [0.881] |
+
+* **Refit error rises by 0.2–0.7 pp, and every baseline rises more.** The refit's gain over the additive model is 2.6 / 2.2 / 2.2 pp (§6.4: 2.3 / 2.1 / 1.7),
+  and its gain over the benchmark mean is 4.8–6.7 pp (§6.4: 3.2–4.5).
+* **The rise is concentrated in SWE-bench Verified** (refit 8.9 pp vs 6.7 in §6.4). The 45 new SWE-bench runs span 2 % to 75 % resolved, across 2023–2025 models and 13 scaffolds,
+  so the benchmark mean there is a poor guess (20.8 pp vs 8.7). The refit cuts that error by more than half.
+  The other benchmarks are within about 1 pp of §6.4, except MLE-bench, which improves (5.8 vs 9.0).
+  OSWorld-Verified is still the worst (21.5 pp, no better than the additive baseline).
+  SWE-bench Lite (3 runs, 37 held-out predictions) is 12.8 pp, worse than its benchmark mean (11.4).
+* **By origin** (pooled over the held-out runs of all splits): HAL paper runs 6.45 / 6.86 / 7.86 pp (§6.4: 6.54 / 7.14 / 8.06); other sources 7.99 / 8.84 / 9.29 (7.19 / 7.48 / 8.99).
+* **Head-to-head with Part 2 on the HAL runs** (`R/19`, the §6.4 statistic; mean over splits, t 95 % CI; Welch difference):
+
+  | Held out | Part 2 (HAL-only, `c028`) | All sources, HAL runs only | Difference [95 % CI], p | §6.4 difference |
+  |---|---|---|---|---|
+  | 10 % | 7.10 [6.17, 8.02] | **6.49** [5.65, 7.32] | −0.61 [−1.82, 0.59], 0.31 | −0.59 |
+  | 25 % | 7.07 [6.58, 7.56] | **6.86** [6.52, 7.20] | −0.21 [−0.79, 0.37], 0.47 | +0.05 |
+  | 50 % | 8.36 [7.86, 8.87] | **7.86** [7.53, 8.20] | −0.50 [−1.08, 0.09], 0.095 | −0.30 |
+
+  * Adding the incidental sources moves the HAL-run error slightly further below Part 2's at every fraction. No difference is significant.
+  * As in §6.4, the baselines fitted on the pooled data are worse on HAL runs (additive +0.6 pp at 25 % and 50 %, p = 0.14 / 0.03). The refit's advantage over them therefore grows.
+* **Outputs:** `results/expanded/part2/`, compared with `results/expanded_dedicated/part2/`.
 
 ### 7.5 Part 2c holdout-fraction curve (`R/20`)
 
