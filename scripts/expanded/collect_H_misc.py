@@ -3,7 +3,7 @@ H6 (tau-bench original-author airline trajectories)."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pandas as pd
-from common import RAW, runs, write_part, ann
+from common import RAW, VARIANT, runs, write_part, ann
 
 R = runs(); rows = []
 
@@ -62,11 +62,14 @@ for r in R:
             j = json.load(open(f)); jd = j.get("judge"); jd = jd if isinstance(jd, dict) else ast.literal_eval(jd)
             out.append(dict(task_id=os.path.basename(os.path.dirname(f)), score=jd["score"] / 100, annotations=ann(judge="vendor")))
     elif "ABP" in r["scaffold"]:
+        # vendor sheet: human_eval "1" = success, "0" = failure, "2" = impossible task (annotation only; scores unaffected).
+        # Fixed for the all-sources variant (audit 2026-12-12); the dedicated archive keeps the original "0".
+        IMPOSSIBLE = "2" if VARIANT == "" else "0"
         res = {os.path.basename(os.path.dirname(f)): json.load(open(f)) for f in glob.glob(os.path.join(RAW, "H3_abp", "abp_run", "*", "result.json"))}
         for s in csv.DictReader(open(os.path.join(RAW, "H3_abp", "sheet.csv"))):
             out.append(dict(task_id=s["task_id"], score=1 if s["human_eval"].strip() == "1" else 0,
                             annotations=ann(judge="human (vendor-run)", human_eval=s["human_eval"], level=s["level"],
-                                            impossible=1 if s["human_eval"].strip() == "0" else None,
+                                            impossible=1 if s["human_eval"].strip() == IMPOSSIBLE else None,
                                             agent_status=res.get(s["task_id"], {}).get("result_status"))))
     else:
         for f in glob.glob(os.path.join(RAW, "H3_at-inc_aside-benchmarks", "mind2web", "results", "*", "result.json")):

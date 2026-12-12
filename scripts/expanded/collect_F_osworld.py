@@ -1,11 +1,15 @@
 """Section F: OSWorld-Verified per-task results from HF xlangai/ubuntu_osworld_verified_trajs. Reads each zip's
 central directory by HTTP range requests and fetches only <...>/<domain>/<task_id>/result.txt and traj.jsonl
 (the zips are 1-9 GB, mostly screenshots). score = result.txt in [0,1]; steps = traj.jsonl lines;
-latency = last minus first step timestamp where present; annotations = domain."""
+latency = last minus first step timestamp where present; annotations = domain.
+All-sources variant without network: `--from-dedicated` copies the dedicated part (common.reuse_dedicated_part)."""
 import io, json, os, re, struct, sys, urllib.request, zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if "--from-dedicated" in sys.argv:
+    from common import reuse_dedicated_part
+    reuse_dedicated_part("F", "F."); sys.exit(0)
 import zipfile
 from remote_zip import HTTPRangeFile
 from common import runs, write_part, ann

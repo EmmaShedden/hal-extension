@@ -436,6 +436,38 @@ No holdout / interpolation (Part 2) is run on the expanded data. (Superseded 202
 * *Selection outcome (recorded after the fits).* 64/64 valid and converged (52 min on 64 cores); 48 singular. Selected `c023`
   (Part 1's `c028` minus `(1|scaffold:benchmark)`), non-singular; `c028` is +1.5 AIC, `c032` +3.5, best log-release candidate +21.
 
+## Expanded dataset, all sources (EXP_VARIANT="", added 2026-12-12; written before any all-sources fit)
+`expanded_dataset/incidental_sources/runs.csv` = the 236 dedicated rows + section I (46 paper-sourced runs). Built into
+`data/expanded/`; the dedicated build (`EXP_VARIANT=dedicated`) is unchanged and reproduces `data/expanded_dedicated` exactly
+(every change below is gated on the variant).
+* **Collectors.** `collect_I_mswe.py` (I1 Multi-SWE-bench Python, 36 runs: HF trajectory zips for steps; resolution from the
+  official `multi-swe-bench/experiments` `results.json`, since the zips carry no resolved flags), `collect_I_swebench_repl.py`
+  (I2, 6 SWE-bench/experiments folders + their S3 trajectories), `collect_I_openhands.py` (I3, OpenHands v1.9 on SWE-bench Lite).
+  I4 TRAIL is deferred like H1: the dataset is gated and needs gated GAIA gold answers; no HF token. D and F are reproduced
+  offline with `--from-dedicated` (the dedicated part, source_url re-keyed by run_id).
+* **Multi-SWE-bench Python = SWE-bench Verified.** Its 500 `all_ids` equal princeton-nlp/SWE-bench_Verified exactly, and its
+  easy / medium / hard labels are Verified's difficulty buckets (<15 min / 15 min–1 h / ≥1 h).
+* **Task sharing.** One task-set namespace "SWE-bench" for SWE-bench Verified, Verified Mini and Lite: the same instance_id is the
+  same task instance (93 of Lite's 300 ids are Verified instances; the other 207 are Lite-only levels).
+* **Models.** Section I uses the checkpoint column / source metadata: Claude 3.5 Sonnet 20240620 vs 20241022; GPT-4o 2024-11-20
+  (= HAL's gpt-4o) vs 2024-05-13 (new id `gpt-4o-2024-05-13`); Gemini 2.5 Pro evaluated by 2025-04-26 = the March preview (HAL's
+  `gemini-2.5-pro-preview`). New ids and dates from Epoch `all_ai_models.csv` (doubao-1.5-pro, qwen2.5-72b, llama-4-maverick,
+  gpt-4o-mini); proxy: doubao-1.5-thinking = Seed-Thinking-v1.5 report (arXiv 2504.13914, 2025-04-10), not in Epoch.
+* **Scaffolds.** Kept separate, as versions are kept separate elsewhere (mini-SWE-agent v1 / v2): MagentLess, MopenHands,
+  MSWE-agent (Multi-SWE-bench's modified agents), "SWE-agent v0 (2024)" (not merged with HAL's 2025 SWE-Agent), OpenHands
+  CodeAct v2.1 / v1.9 (not merged with Terminal-Bench's 2025 OpenHands), Agentless 1.5, AutoCodeRover v2.0. All generalist = FALSE
+  (coding agents; the explicit GENERALIST list is unchanged). SWE-bench Lite: domain coding.
+* **Audit corrections** (runs.csv is the user's file and is not edited): `build_expanded.CORRECTIONS` (effort from τ² submission.json,
+  gpt-4o checkpoints, CORE v1.1 effort, section-I evaluation dates), written to `data/expanded/corrections_applied.csv`; release-date
+  fixes (qwen3.6-plus / -max-preview, autoglm, holo3); τ² stale grading: Gemini 3 Flash and Qwen3-Max airline attempts on the 13
+  tasks with pre-v1.0 definitions get score NA (annotated), the Qwen3-Max retail run (v0.1.3 reward basis) is excluded;
+  Terminal-Bench row 97 duplicate trials dropped in the collector; ABP "impossible" annotation = human_eval "2".
+* **Duplicates.** `scripts/expanded/check_duplicates.py` (run by the build) flags identity overlaps (same source file / folder)
+  and content overlaps (same model and ≥ 95 % identical outcomes on ≥ 20 shared tasks; or identical outcomes and identical
+  tokens / latency / steps); report in `data/expanded/duplicate_check.csv`. True duplicates go in `build_expanded.DUPLICATES`
+  and are excluded as "duplicate of <run_key>". First run: no identity overlaps; 42 content flags, all with differing per-task
+  traces (separate runs at floor / ceiling accuracy), so none excluded.
+
 ## Added analysis (2026-12-11, requested): Ruan et al. PCA on a GLMER-simulated, noiseless agent-eval matrix (REPORT §6.3)
 **Request.** Use the fitted GLMER to simulate a noiseless agent-eval dataset. Then apply the PCA of Ruan, Maddison and Hashimoto
 (2024, "Observational Scaling Laws", arXiv 2405.10938) and report the variance explained by the top PCs, comparable to their

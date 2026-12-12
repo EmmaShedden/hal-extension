@@ -1,9 +1,14 @@
 """Section D: Epoch AI SWE-bench Verified Inspect logs. Reads only summaries.json from each ~2 GB .eval zip by
 HTTP range requests (scripts/remote_zip.py). logs.epoch.ai refused requests (HTTP 405) on 2026-12-07; the S3 URL in
-the `logs` column of https://epoch.ai/data/benchmarks.csv served the files. Steps = Inspect message_count (all messages)."""
+the `logs` column of https://epoch.ai/data/benchmarks.csv served the files. Steps = Inspect message_count (all messages).
+All-sources variant without network: `python -I scripts/expanded/collect_D_epoch.py --from-dedicated` copies the dedicated
+part and re-keys source_url (common.reuse_dedicated_part)."""
 import io, json, os, struct, sys, zipfile
 import zstandard
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if "--from-dedicated" in sys.argv:
+    from common import reuse_dedicated_part
+    reuse_dedicated_part("D", "D."); sys.exit(0)
 import pandas as pd
 from remote_zip import HTTPRangeFile
 from common import RAW, runs, write_part, ann
