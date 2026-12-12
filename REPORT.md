@@ -737,6 +737,9 @@ Release-date slopes, converted to logits per year (Part 1 values in brackets):
 | per year | **3.90** (2.56) | 1.87 (0.89) | 2.39 (−0.46) | 1.06 (0.33) |
 
 * All four slopes are now positive. Coding is the steepest, and the web slope is no longer flat.
+* **Pairwise slope differences** (Tukey-adjusted over the 4 domains, `emtrends` + `pairs`; `R/21`, `results/expanded_dedicated/part1/domain_slope_contrasts_tukey.csv`).
+  Coding is steeper than each other domain: customer service +2.84 per year (p = 0.002), science +2.04 (p = 0.002), web +1.51 (p = 0.043).
+  The three non-coding domains do not differ (all p ≥ 0.33). The interaction is coding vs the rest. All-sources values are in §7.1.
 * Benchmarks, centred on the mean of all 16 (`benchmark_effects_centered.csv`, logits; figure below, the counterpart of the §3 figure, with new benchmarks as open markers):
   * hardest: SciCode −5.7, ScienceAgentBench −2.0, Terminal-Bench 2.0 −1.6;
   * easiest: τ² telecom +3.0, CORE v1.1 +2.6, GAIA +1.8.
@@ -1000,10 +1003,24 @@ Release-date slopes by domain (logits per year, Wald 95 % CI; `results/expanded/
 | All sources | **3.16** [2.32, 4.00] | 1.89 [0.86, 2.93] | 1.66 [0.69, 2.62] | 0.95 [−0.43, 2.32] |
 | §6 dedicated | 3.90 [2.90, 4.90] | 2.39 [1.34, 3.45] | 1.86 [0.86, 2.87] | 1.06 [−0.42, 2.54] |
 
+Pairwise differences in slope (logits per year, Tukey-adjusted over the 4 domains, Tukey 95 % CI; `emtrends` + `pairs`;
+`results/expanded{,_dedicated}/part1/domain_slope_contrasts_tukey.csv`):
+
+| Contrast | All sources | p | §6 dedicated | p |
+|---|---|---|---|---|
+| coding − customer service | 2.22 [0.29, 4.14] | **0.017** | 2.84 [0.79, 4.89] | **0.002** |
+| coding − science | 1.51 [0.11, 2.90] | **0.029** | 2.04 [0.59, 3.48] | **0.002** |
+| coding − web | 1.27 [−0.31, 2.85] | 0.165 | 1.51 [0.03, 2.98] | **0.043** |
+| customer service − science | −0.71 [−2.66, 1.24] | 0.79 | −0.80 [−2.80, 1.20] | 0.73 |
+| customer service − web | −0.95 [−2.89, 0.99] | 0.59 | −1.33 [−3.35, 0.69] | 0.33 |
+| science − web | −0.24 [−1.76, 1.28] | 0.98 | −0.53 [−2.00, 0.94] | 0.79 |
+
 ![Release-date effect by domain](results/expanded/figures/domain_slope_effect.png)
 
 * **Every slope is flatter.** The new runs extend the release range back to November 2023: coding now has 49 models from 2023-11-06 (§6: 37 from 2024-06-20).
   The ordering and the interaction test are unchanged.
+* **The interaction is coding vs customer service and science.** Coding is still steeper than both (p = 0.017, 0.029), but no longer
+  significantly steeper than web (p = 0.165; §6: 0.043). The three non-coding domains still do not differ.
 * **Provider is supported again** (p = 0.007), mostly through the two new levels: Meta −2.36 (SE 0.66; Llama 4 Maverick and Llama 3.x) and ByteDance −1.19 (0.57), and DeepSeek at −0.88 (0.40; §6 −0.58, n.s.).
   The §6 conclusion "with release date well identified, provider adds nothing" therefore depended on which providers were in the data. Older open-weight models
   from Meta, ByteDance and DeepSeek do worse than their release dates predict.
