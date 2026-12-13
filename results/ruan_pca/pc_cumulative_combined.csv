@@ -1,0 +1,36 @@
+series,pcs,cum_pct,lo_pct,hi_pct
+"HAL empirical, pooled (15×8)",PC1,69.4,,
+"HAL empirical, pooled (15×8)",PC1–2,86.4,,
+"HAL empirical, pooled (15×8)",PC1–3,94.2,,
+"HAL empirical, pooled (15×8)",PC1–4,97.6,,
+"HAL empirical, pooled (15×8)",PC1–5,99.3,,
+"HAL empirical, generalist, default effort (12×5)",PC1,78.0,,
+"HAL empirical, generalist, default effort (12×5)",PC1–2,93.1,,
+"HAL empirical, generalist, default effort (12×5)",PC1–3,96.0,,
+"HAL empirical, generalist, default effort (12×5)",PC1–4,98.6,,
+"HAL empirical, generalist, default effort (12×5)",PC1–5,100.0,,
+"HAL empirical, generalist, highest effort (12×5)",PC1,82.7,,
+"HAL empirical, generalist, highest effort (12×5)",PC1–2,94.6,,
+"HAL empirical, generalist, highest effort (12×5)",PC1–3,98.9,,
+"HAL empirical, generalist, highest effort (12×5)",PC1–4,99.6,,
+"HAL empirical, generalist, highest effort (12×5)",PC1–5,100.0,,
+"HAL empirical, benchmark-specific, default effort (15×7)",PC1,74.2,,
+"HAL empirical, benchmark-specific, default effort (15×7)",PC1–2,88.7,,
+"HAL empirical, benchmark-specific, default effort (15×7)",PC1–3,96.1,,
+"HAL empirical, benchmark-specific, default effort (15×7)",PC1–4,98.4,,
+"HAL empirical, benchmark-specific, default effort (15×7)",PC1–5,99.6,,
+"HAL empirical, benchmark-specific, highest effort (15×7)",PC1,79.1,,
+"HAL empirical, benchmark-specific, highest effort (15×7)",PC1–2,92.4,,
+"HAL empirical, benchmark-specific, highest effort (15×7)",PC1–3,96.5,,
+"HAL empirical, benchmark-specific, highest effort (15×7)",PC1–4,98.3,,
+"HAL empirical, benchmark-specific, highest effort (15×7)",PC1–5,99.3,,
+"HAL GLMER c028 simulated, posterior draws (15×8)",PC1,73.0,56.9,83.9
+"HAL GLMER c028 simulated, posterior draws (15×8)",PC1–2,85.8,76.7,91.4
+"HAL GLMER c028 simulated, posterior draws (15×8)",PC1–3,91.8,85.5,95.3
+"HAL GLMER c028 simulated, posterior draws (15×8)",PC1–4,95.6,91.9,97.6
+"HAL GLMER c028 simulated, posterior draws (15×8)",PC1–5,97.9,95.9,99.0
+Ruan et al. non-agentic baseline (15×7),PC1,75.2,,
+Ruan et al. non-agentic baseline (15×7),PC1–2,89.7,,
+Ruan et al. non-agentic baseline (15×7),PC1–3,97.4,,
+Ruan et al. non-agentic baseline (15×7),PC1–4,98.6,,
+Ruan et al. non-agentic baseline (15×7),PC1–5,99.4,,

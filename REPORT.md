@@ -543,6 +543,30 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 * **Loadings.** PC1 has the same sign on every benchmark, weighted by each column's spread: SWE-bench Verified Mini 0.55, TAU 0.49, CORE 0.41; SciCode, near the floor, 0.09.
   PC2 contrasts GAIA and USACO (−0.57, −0.61) with TAU, SWE-bench and CORE-Bench (+0.24 to +0.38).
 
+**Harness and effort splits, side by side (cumulative).** `R/27_ruan_pca_empirical_splits.R` repeats the pooled analysis on four sub-matrices:
+generalist vs benchmark-specific harness, each at the default effort tier and at the highest tier run in each cell.
+The default tier is "default" if it was run, else "none" (thinking off), else the lowest tier run.
+Benchmarks observed for fewer than 2 models are dropped from a split.
+The figure puts these beside the GLMER-simulated matrix (§6.3, posterior draws) and method 07's external benchmarks, labelled "Ruan et al. non-agentic baseline". No null is shown.
+Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
+
+| Matrix | Size | PC1 | PC1–2 | PC1–3 |
+|---|---|---|---|---|
+| HAL empirical, pooled | 15 × 8 | 69.4 | 86.4 | 94.2 |
+| HAL empirical, generalist, default effort | 12 × 5 | 78.0 | 93.1 | 96.0 |
+| HAL empirical, generalist, highest effort | 12 × 5 | 82.7 | 94.6 | 98.9 |
+| HAL empirical, benchmark-specific, default effort | 15 × 7 | 74.2 | 88.7 | 96.1 |
+| HAL empirical, benchmark-specific, highest effort | 15 × 7 | 79.1 | 92.4 | 96.5 |
+| HAL GLMER `c028` simulated, posterior draws | 15 × 8 | 73.0 | 85.8 | 91.8 |
+| Ruan et al. non-agentic baseline (method 07) | 15 × 7 | 75.2 | 89.7 | 97.4 |
+
+![Cumulative PC shares, HAL matrices vs Ruan et al. non-agentic baseline](results/ruan_pca/figures/pc_cumulative_combined.png)
+
+* Every split is more concentrated than the pooled matrix, and highest effort is more concentrated than default effort in both harness types.
+* The splits are not like-for-like with the pooled matrix. The generalist splits have only 5 columns, so 3 PCs cover 3/5 of the dimensions.
+  Pooling over harnesses and efforts also mixes configurations within a cell, which spreads variance across PCs.
+* All the HAL matrices fall within about 6 points of the non-agentic baseline at PC1–3.
+
 ### E4b. Do the HAL matrix's PCs predict held-out results? (Ruan-style validation with the expanded data; added on request)
 Ruan et al. put their PC shares in context by showing that the PCs predict held-out results. They did not use a null baseline; the permutation null in E4 is our own addition.
 `R/23_ruan_pca_heldout.R` (seconds) applies that validation to the E4 PCs, with held-out results taken from the expanded dataset (§7). Outputs: `results/ruan_pca/hal_empirical/heldout_*.csv`.
@@ -1236,6 +1260,7 @@ python -I scripts/extract_call_timing.py --merge data/raw/call_timing_all data/p
 ./run_R.sh R/08_judge_refit.R              # E3 (then 04_holdout.R with judge_* variants)
 ./run_R.sh R/09_latent_factors.R; python scripts/make_report_tables.py
 ./run_R.sh R/22_ruan_pca_empirical.R; ./run_R.sh R/23_ruan_pca_heldout.R; python -I scripts/make_ruan_pca_bar_figures.py   # E4, E4b and the PC-share bar plots (after R/17)
+./run_R.sh R/27_ruan_pca_empirical_splits.R; python -I scripts/make_ruan_pca_cumulative_figure.py   # E4 harness/effort splits and the combined cumulative PC-share figure
 # Expanded dataset (section 6); collectors read untrusted downloads with python -I, each source in its own data/expanded/raw/<dir>
 python -I scripts/expanded/extract_hal_section_a.py data/expanded/raw/a_zips.txt data/expanded/raw/A_hal data/expanded/raw/A_tmp 8
 for s in B_tbench C_swebench D_epoch E_tau2 F_osworld G_mlebench H_misc; do python -I scripts/expanded/collect_$s.py; done   # see each script's docstring for its download step
