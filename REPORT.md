@@ -557,7 +557,8 @@ Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
 | HAL empirical, generalist, highest effort | 12 × 5 | 82.7 | 94.6 | 98.9 |
 | HAL empirical, benchmark-specific, default effort | 15 × 7 | 74.2 | 88.7 | 96.1 |
 | HAL empirical, benchmark-specific, highest effort | 15 × 7 | 79.1 | 92.4 | 96.5 |
-| HAL GLMER `c028`, `predict()` plug-in matrix | 15 × 8 | 85.1 | 94.0 | 97.3 |
+| HAL GLMER `c028` (fit on HAL data only), `predict()` plug-in matrix | 15 × 8 | 85.1 | 94.0 | 97.3 |
+| Expanded GLMER `c023` (fit on all sources), `predict()` plug-in matrix (§7.3) | 62 × 17 | 95.5 | 98.7 | 99.7 |
 | Ruan et al. non-agentic baseline (method 07) | 15 × 7 | 75.2 | 89.7 | 97.4 |
 
 ![Cumulative PC shares, HAL matrices vs Ruan et al. non-agentic baseline](results/ruan_pca/figures/pc_cumulative_combined.png)
@@ -566,7 +567,8 @@ Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
 * The splits are not like-for-like with the pooled matrix. The generalist splits have only 5 columns, so 3 PCs cover 3/5 of the dimensions.
   Pooling over harnesses and efforts also mixes configurations within a cell, which spreads variance across PCs.
 * At PC1–3, all the HAL matrices fall within about 3 points of the non-agentic baseline.
-* The `predict()` plug-in matrix has the highest PC1 (85.1). It is noiseless, complete and fixed at one effort and scaffold, so it is more concentrated than any empirical matrix.
+* The expanded-data `predict()` matrix is the most concentrated (PC1 95.5), then the HAL-only one (85.1). Both are noiseless and complete. The expanded one also covers far more models (62) and benchmarks (17), so it is not a like-for-like comparison.
+* The HAL-only `predict()` matrix has the highest PC1 among the 15-model matrices (85.1). It is noiseless, complete and fixed at one effort and scaffold, so it is more concentrated than any empirical matrix.
 
 ### E4b. Do the HAL matrix's PCs predict held-out results? (Ruan-style validation with the expanded data; added on request)
 Ruan et al. put their PC shares in context by showing that the PCs predict held-out results. They did not use a null baseline; the permutation null in E4 is our own addition.
