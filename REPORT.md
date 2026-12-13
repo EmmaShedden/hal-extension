@@ -547,7 +547,7 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 generalist vs benchmark-specific harness, each at the default effort tier and at the highest tier run in each cell.
 The default tier is "default" if it was run, else "none" (thinking off), else the lowest tier run.
 Benchmarks observed for fewer than 2 models are dropped from a split.
-The figure puts these beside the GLMER-simulated matrix (§6.3, posterior draws) and method 07's external benchmarks, labelled "Ruan et al. non-agentic baseline". No null is shown.
+The figure puts these beside the GLMER plug-in matrix from `predict()` (§6.3; default effort, median scaffold) and method 07's external benchmarks, labelled "Ruan et al. non-agentic baseline". No null is shown.
 Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
 
 | Matrix | Size | PC1 | PC1–2 | PC1–3 |
@@ -557,7 +557,7 @@ Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
 | HAL empirical, generalist, highest effort | 12 × 5 | 82.7 | 94.6 | 98.9 |
 | HAL empirical, benchmark-specific, default effort | 15 × 7 | 74.2 | 88.7 | 96.1 |
 | HAL empirical, benchmark-specific, highest effort | 15 × 7 | 79.1 | 92.4 | 96.5 |
-| HAL GLMER `c028` simulated, posterior draws | 15 × 8 | 73.0 | 85.8 | 91.8 |
+| HAL GLMER `c028`, `predict()` plug-in matrix | 15 × 8 | 85.1 | 94.0 | 97.3 |
 | Ruan et al. non-agentic baseline (method 07) | 15 × 7 | 75.2 | 89.7 | 97.4 |
 
 ![Cumulative PC shares, HAL matrices vs Ruan et al. non-agentic baseline](results/ruan_pca/figures/pc_cumulative_combined.png)
@@ -565,7 +565,8 @@ Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
 * Every split is more concentrated than the pooled matrix, and highest effort is more concentrated than default effort in both harness types.
 * The splits are not like-for-like with the pooled matrix. The generalist splits have only 5 columns, so 3 PCs cover 3/5 of the dimensions.
   Pooling over harnesses and efforts also mixes configurations within a cell, which spreads variance across PCs.
-* All the HAL matrices fall within about 6 points of the non-agentic baseline at PC1–3.
+* At PC1–3, all the HAL matrices fall within about 3 points of the non-agentic baseline.
+* The `predict()` plug-in matrix has the highest PC1 (85.1). It is noiseless, complete and fixed at one effort and scaffold, so it is more concentrated than any empirical matrix.
 
 ### E4b. Do the HAL matrix's PCs predict held-out results? (Ruan-style validation with the expanded data; added on request)
 Ruan et al. put their PC shares in context by showing that the PCs predict held-out results. They did not use a null baseline; the permutation null in E4 is our own addition.
