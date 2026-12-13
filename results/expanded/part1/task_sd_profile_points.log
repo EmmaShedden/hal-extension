@@ -1,0 +1,7 @@
+[20:24:47] s_hat 2.2443 dev_hat 65694.697; 6 points on 6 cores
+[20:31:24] sd 2.1243  dev - dev_hat 9.5988  evals 1133  conv 0  397 s
+[20:33:59] sd 2.1843  dev - dev_hat 2.2959  evals 1729  conv 0  552 s
+[20:35:42] sd 2.0643  dev - dev_hat 20.8183  evals 1449  conv 0  655 s
+[20:36:41] sd 2.3643  dev - dev_hat 6.5329  evals 1613  conv 0  715 s
+[20:38:26] sd 2.4243  dev - dev_hat 15.1515  evals 1866  conv 0  819 s
+[20:45:40] sd 2.3043  dev - dev_hat 1.2097  evals 3050  conv 0  1254 s

@@ -984,6 +984,12 @@ follows `expanded_dataset/incidental_sources/tasks_generation_instructions.md` (
 | run | 0.42 (0.40) | 1.8 % | 111.4 (1), < 1e-25 |
 | model × benchmark | **0.26** (0.32) | 0.7 % | 2.5 (1), **0.057** (§6: 0.011) |
 
+* **Task SD, 95 % profile CI: 2.24 [2.17, 2.34]** (variance 5.04 [4.70, 5.48]; `R/25`, `results/expanded/part1/task_sd_profile_ci.csv`).
+  * Part 1 (`c028`, `R/26`, `results/part1/random_effects_sd_profile_ci.csv`): 2.16 [2.03, 2.29]. The two intervals overlap, and the all-sources one is narrower (2,629 tasks vs 1,084).
+  * The profile was computed by hand: `lme4::profile()` ran over 4 h on `c023` without finishing. The Laplace deviance is re-minimised over the other SDs and the fixed effects
+    at 6 fixed task SDs (estimate ± 0.06, 0.12, 0.18); the CI is where the signed root deviance crosses ±1.96. No grid point fell below the fitted deviance.
+  * Only the task SD was profiled for the all-sources fit. The Part 1 file has all 7 SDs; its model and scaffold profiles (SD ≈ 0) are non-monotonic near zero, so their upper bounds are approximate.
+
 **Fixed effects: drop-one LRTs**
 
 | Term | χ² (df), p | ΔAIC when dropped | §6 χ² (df), p |
@@ -1218,6 +1224,7 @@ mkdir -p data/raw/call_timing_all && cp data/raw/call_timing/*.csv.gz data/raw/c
 python -I scripts/extract_call_timing.py --merge data/raw/call_timing_all data/processed/task_timing.csv.gz   # E2 outcome (DC-1)
 ./run_R.sh R/02_fit_candidates.R 70        # Part 1 selection (PF-3) -> fits/candidates/*.Rds, fits/selected_model.Rds
 ./run_R.sh R/03_report_selected.R 16 main  # Part 1 quality of fit
+./run_R.sh R/26_part1_profile_re_sd.R      # Part 1 random-effect SD profile CIs (~10 min on 7 cores)
 ./run_R.sh R/04_holdout.R 60 main          # Part 2 (also: judge_both, judge_any, manual) -> fits/holdout/*
 ./run_R.sh R/10_task_holdout.R 60 main     # Part 2b task-level holdout -> fits/holdout_task/*
 ./run_R.sh R/12_holdout_curve.R 64; ./run_R.sh R/12_holdout_curve.R 60 "0.6:20,0.8:20,0.9:20"   # Part 2c (+ pre-registered SE top-up) -> fits/holdout_curve/*
@@ -1246,7 +1253,7 @@ for s in I_mswe I_swebench_repl I_openhands; do python -I scripts/expanded/colle
 python -I scripts/expanded/collect_D_epoch.py --from-dedicated; python -I scripts/expanded/collect_F_osworld.py --from-dedicated
 python -I scripts/expanded/build_expanded.py      # also runs check_duplicates.py and writes corrections_applied.csv
 ./run_R.sh R/13_expanded_fit.R 64; ./run_R.sh R/14_expanded_report.R 24; ./run_R.sh R/15_expanded_compare.R; ./run_R.sh R/16_expanded_generalist_slope.R
-./run_R.sh R/21_expanded_domain_slopes.R; ./run_R.sh R/24_expanded_benchmark_contrasts.R; ./run_R.sh R/17_ruan_pca_simulated.R 500
+./run_R.sh R/21_expanded_domain_slopes.R; ./run_R.sh R/24_expanded_benchmark_contrasts.R; ./run_R.sh R/25_expanded_profile_task_sd.R 6; ./run_R.sh R/17_ruan_pca_simulated.R 500
 ./run_R.sh R/18_expanded_holdout.R 60; ./run_R.sh R/19_expanded_holdout_hal_subset.R; ./run_R.sh R/20_expanded_holdout_curve.R 80; ./run_R.sh R/20_expanded_holdout_curve.R 20 0.9:20   # top-up
 python scripts/make_benchmark_difficulty_figure.py --expanded; python scripts/make_scaffold_ability_figure.py [--by-domain]
 python scripts/make_domain_slope_figures.py; python scripts/make_ruan_pca_figure.py; python -I scripts/make_holdout_curve_figure.py expanded
