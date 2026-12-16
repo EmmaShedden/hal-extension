@@ -547,7 +547,7 @@ Added on request after E1 was reported, and pre-registered in DESIGN.md ("E1b") 
 generalist vs benchmark-specific harness, each at the default effort tier and at the highest tier run in each cell.
 The default tier is "default" if it was run, else "none" (thinking off), else the lowest tier run.
 Benchmarks observed for fewer than 2 models are dropped from a split.
-The figure puts these beside the GLMER plug-in matrix from `predict()` (§6.3; default effort, median scaffold) and method 07's external benchmarks, labelled "Ruan et al. non-agentic baseline". No null is shown.
+The figure's left panel puts the pooled matrix beside the GLMER plug-in matrix from `predict()` (§6.3; default effort, median scaffold) and method 07's external benchmarks, labelled "Ruan et al. non-agentic baseline". No null is shown.
 Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
 
 | Matrix | Size | PC1 | PC1–2 | PC1–3 |
@@ -561,7 +561,7 @@ Values are in `results/ruan_pca/pc_cumulative_combined.csv`.
 | Expanded GLMER `c023` (fit on all sources), `predict()` plug-in matrix (§7.3) | 62 × 17 | 95.5 | 98.7 | 99.7 |
 | Ruan et al. non-agentic baseline (method 07) | 15 × 7 | 75.2 | 89.7 | 97.4 |
 
-![Cumulative PC shares, HAL matrices vs Ruan et al. non-agentic baseline](results/ruan_pca/figures/pc_cumulative_combined.png)
+![Cumulative PC shares. Left: HAL data pooled and GLMER predict() matrices, with the baseline. Right: the harness x effort splits only](results/ruan_pca/figures/pc_cumulative.png)
 
 * Every split is more concentrated than the pooled matrix, and highest effort is more concentrated than default effort in both harness types.
 * The splits are not like-for-like with the pooled matrix. The generalist splits have only 5 columns, so 3 PCs cover 3/5 of the dimensions.
